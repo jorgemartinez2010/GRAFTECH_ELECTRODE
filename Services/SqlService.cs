@@ -53,7 +53,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -121,7 +121,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -194,7 +194,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -241,7 +241,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -286,7 +286,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -340,7 +340,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -401,7 +401,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -452,7 +452,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -505,7 +505,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -576,7 +576,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -660,7 +660,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -714,7 +714,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
@@ -759,7 +759,7 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
-                message = "Error al ejecutar la consulta.";
+                message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
             {
