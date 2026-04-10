@@ -438,6 +438,9 @@ $(document).on('click', '.edit-btn', function () {
 });
 //Click boton de eliminar
 $(document).on('click', '.delete-btn', function () {
+    let $btn = $(this);
+    $btn.prop('disabled', true);
+
     idToDelete = $(this).data('id');
 
     // Cambiar mensaje dinámico
@@ -451,6 +454,10 @@ $(document).on('click', '.delete-btn', function () {
 
     let modal = new bootstrap.Modal(modalDelete);
     modal.show();
+
+    $('#staticBackdrop').on('hidden.bs.modal', function () {
+        $btn.prop('disabled', false);
+    });
 });
 //Print Pallet
 $(document).on('click', '.print-pallet-btn', function () {
@@ -532,6 +539,12 @@ $('#confirmDelete').on('click', function () {
     }
     $('#confirmDelete').prop('disabled', false);
     $('#cancelButton').prop('disabled', false);
+});
+//Click boton de cancelar eliminar electrodo
+$('#cancelButton').on('click', function () {
+    let modalEl = document.getElementById('staticBackdrop');
+    let modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
 });
 function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
     $.ajax({
