@@ -65,6 +65,7 @@ namespace GRAFTECH.Models
         public const string PART_NUMBER = "{PART_NUMBER}";
         public const string Grade2 = "{Grade2}";
 
+        public const string LblToXPosition = "{PLABEL_ToXPosition}";
         //Labels
         public const string LblOrderType = "{PLABEL_lblOrderType}";
         public const string LblTo = "{PLABEL_lblTo}";

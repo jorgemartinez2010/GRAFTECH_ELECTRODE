@@ -35,6 +35,10 @@ namespace GRAFTECH.Services
         }
         public List<LabelField> CreateLabelFieldsPallet(PalletLabel _label, string Language_Code)
         {
+            var positionX = 60;
+            if (Language_Code == "es-mx")
+                positionX = 80;
+
             Thread.CurrentThread.CurrentUICulture = new CultureInfo(Language_Code);
 
             return new List<LabelField>
@@ -83,7 +87,9 @@ namespace GRAFTECH.Services
                 new LabelField(Placeholders.LblOrder, Resources.Resx.Resource.PLABEL_lblOrder),
                 new LabelField(Placeholders.Label8, Resources.Resx.Resource.PLABEL_Label8),
                 new LabelField(Placeholders.LblMadeIn, Resources.Resx.Resource.PLABEL_lblMadeIn),
-                new LabelField(Placeholders.Label3, Resources.Resx.Resource.PLABEL_Label3)
+                new LabelField(Placeholders.Label3, Resources.Resx.Resource.PLABEL_Label3),
+
+                new LabelField(Placeholders.LblToXPosition, positionX.ToString()),
             };
         }
         public string ApplyReplacements(string template, List<LabelField> fields)
