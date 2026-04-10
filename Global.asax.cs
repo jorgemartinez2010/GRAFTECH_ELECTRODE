@@ -17,5 +17,14 @@ namespace GRAFTECH
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
         }
+        protected void Application_Error()
+        {
+            Exception ex = Server.GetLastError();
+
+            // Limpiar el error para evitar la página amarilla
+            Server.ClearError();
+
+            Response.Redirect("~/Home/ErrorHandler");
+        }
     }
 }

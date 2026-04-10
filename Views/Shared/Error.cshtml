@@ -1,14 +1,42 @@
-﻿<!DOCTYPE html>
-<html>
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
-</head>
-<body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>Error al procesar la solicitud.</h2>
-    </hgroup>
-</body>
-</html>
+﻿@model System.Web.Mvc.HandleErrorInfo
+@{
+    ViewBag.HideNavbar = true;
+    ViewBag.Title = "Error";
+}
+
+<style>
+    body {
+        background-color: white;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 40px;
+        color: white;
+    }
+
+    .error-logo {
+        width: 180px; /* Ajusta según tu logo */
+        margin-bottom: 25px;
+    }
+
+    .error-message {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        
+    }
+
+    .error-subtext {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+</style>
+
+<div class="error-wrapper">
+    <div class="error-message">
+        Ocurrió un error inesperado
+    </div>
+</div>

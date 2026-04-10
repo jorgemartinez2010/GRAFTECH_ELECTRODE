@@ -2,27 +2,184 @@
     ViewBag.Title = "Home Page";
 }
 
+
 <main>
-    <div>
-        <form>
-        </form>
+    <style>
+
+        .divPrimary {
+            background-color: #DDDDDD;
+        }
+
+        /*      .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }*/
+
+        #OrderDetailsTable {
+            min-width: 100%;
+        }
+
+        .paddingDiv {
+            padding: 10px, 5px, 10px, 5px;
+        }
+    </style>
+
+    <div class="container-fluid rounded divPrimary position-relative">
+
+        <!-- OVERLAY -->
+        <div id="orderLoader" class="d-none position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center bg-white bg-opacity-75" style="z-index: 10;">
+            <div class="text-center">
+                <div class="spinner-border text-primary mb-2"></div>
+                <div class="fw-bold">Cargando detalle de orden...</div>
+            </div>
+        </div>
+
+        <div class="row p-2">
+            <!-- Columna 1 -->
+            <div class="col-sm-12 col-md-6 col-lg-3 mb-3 mt-2">
+                <label class="fw-bold">Orden</label>
+                <select class="form-select" id="orderSelect"></select>
+            </div>
+
+            <!-- Columna 2 -->
+            <div class="col-sm-12 col-md-6 col-lg-3 mb-3">
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Medida:</label>
+                    <div class="col-8 align-content-center"><label id="lblMeasure" class="fw-bold"></label></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Socket:</label>
+                    <div class="col-8 align-content-center"><label id="lblSocket" class="fw-bold"></label></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Sistema de medida:</label>
+                    <div class="col-8 align-content-center"><label id="lblMeasurementSystemCode" class="fw-bold"></label></div>
+                </div>
+            </div>
+
+            <!-- Columna 3 -->
+            <div class="col-sm-12 col-md-6 col-lg-3 mb-3">
+                <div class="row mb-2">
+                    <label class="col-6 col-form-label">Piezas por camión:</label>
+                    <div class="col-4 align-content-center"><label id="lblPiecesPerTruck" class="fw-bold"></label></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-6 col-form-label">Piezas por paleta:</label>
+                    <div class="col-4 align-content-center"><label id="lblPiecesPerPallet" class="fw-bold"></label></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-6 col-form-label">Idioma de etiquetas:</label>
+                    <div class="col-4 align-content-center"><label id="lblLanguageCode" class="fw-bold"></label></div>
+                </div>
+            </div>
+
+            <!-- Columna 4 -->
+            <div class="col-sm-12 col-md-6 col-lg-3 mb-3">
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Niple ID:</label>
+                    <div class="col-8 align-content-center"><input id="txtNippleID" class="form-control" type="text" placeholder="Niple ID" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Bos Number:</label>
+                    <div class="col-8 align-content-center"><input id="txtBosNumber" class="form-control" type="text" placeholder="Bos Number" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Torque:</label>
+                    <div class="col-8 align-content-center"><input id="txtTorqueMP" class="form-control" type="text" placeholder="Torque" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-4 col-form-label">Lectura:</label>
+                    <div class="col-8 align-content-center"><input id="txtMchLecture" class="form-control" type="text" placeholder="Lectura" min="88" max="152" /></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row px-2 justify-content-end">
+            <div class="col-12 d-flex flex-wrap justify-content-end gap-2">
+                <button id="btnVerifyElectrodes" onclick="verifyElectrodes()" class="col-sm-12 col-md-6 col-lg-2 mb-3 btn btn-primary fw-bold">Validar Electrodos</button>
+                <button id="btnReorderPallets" onclick="reorderPallets()" class="col-sm-12 col-md-6 col-lg-2 mb-3 btn btn-secondary fw-bold">Reordenar Paletas</button>
+                <button id="btnSave" onclick="saveElectrode()" class="col-sm-12 col-md-6 col-lg-1 mb-3 btn btn-success fw-bold px-1">Guardar</button>
+            </div>
+        </div>
+
     </div>
 
-    <div>
-        <table>
+    <!-- ElectrodeDetail responsiva -->
+    @*<div class="table-responsive mt-3">
+            <table id="OrderDetailsTable" class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Of</th>
+                        <th>BOS Number</th>
+                        <th>Niple</th>
+                        <th>Lectura</th>
+                        <th>Torque</th>
+                        <th>Num. Paleta</th>
+                        <th>Num. Camion</th>
+                        <th>Estencil</th>
+                        <th>Editar</th>
+                        <th>Eliminar</th>
+                        <th>Etiq. Electrodo</th>
+                        <th>Etiq. Paleta</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="d-flex justify-content-center d-none mt-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>*@
+
+    <div class="table-responsive mt-3 position-relative">
+
+        <!-- OVERLAY -->
+        <div id="tableLoader" class="d-none position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center bg-white bg-opacity-75" style="z-index: 10;">
+            <div class="text-center">
+                <div class="spinner-border text-primary mb-2"></div>
+                <div class="fw-bold">Cargando tabla...</div>
+            </div>
+        </div>
+
+        <table id="OrderDetailsTable" class="table table-striped table-bordered">
             <thead>
                 <tr>
-                    <th>Nombre</th>
-                    <th>Apellido</th>
-                    <th>Email</th>
+                    <th>Of</th>
+                    <th>BOS Number</th>
+                    <th>Niple</th>
+                    <th>Lectura</th>
+                    <th>Torque</th>
+                    <th>Num. Paleta</th>
+                    <th>Num. Camion</th>
+                    <th>Estencil</th>
+                    <th>Editar</th>
+                    <th>Eliminar</th>
+                    <th>Etiq. Electrodo</th>
+                    <th>Etiq. Paleta</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr>
-                    <td>Juan</td>
-                    <td>Pérez</td>
-                    <td>
-            </tbody>
         </table>
+
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header bg-danger">
+                    <h5 class="modal-title text-white" id="staticBackdropLabel"><i class="bi bi-exclamation-circle-fill"></i> Confirmar eliminación</h5>
+                    <button type="button" class="btn" data-bs-dismiss="modal"><i class="bi bi-x-lg text-white"></i></button>
+                </div>
+
+                <div class="modal-body">
+                    ¿Seguro que deseas eliminar este registro?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="cancelButton" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Eliminar</button>
+                </div>
+
+            </div>
+        </div>
     </div>
 </main>

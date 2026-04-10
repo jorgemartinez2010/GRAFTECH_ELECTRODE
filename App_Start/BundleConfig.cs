@@ -25,6 +25,19 @@ namespace GRAFTECH
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css"));
+
+            bundles.Add(new ScriptBundle("~/bundles/script").Include(
+                       "~/Scripts/script.js"));
+
+
+            bundles.Add(new ScriptBundle("~/bundles/datatables").Include(
+                "~/Scripts/jquery.dataTables.js"
+            ));
+
+            bundles.Add(new StyleBundle("~/Content/datatables").Include(
+                "~/Content/css/jquery.dataTables.css"
+                ));
+
         }
     }
 }

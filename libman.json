@@ -1,0 +1,16 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "datatables.net-bs@2.3.4",
+      "destination": "lib/datatables.net-bs/",
+      "files": [
+        "dataTables.bootstrap.min.js",
+        "dataTables.bootstrap.css",
+        "dataTables.bootstrap.js",
+        "dataTables.bootstrap.min.css"
+      ]
+    }
+  ]
+}

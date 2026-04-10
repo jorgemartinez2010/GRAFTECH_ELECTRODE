@@ -1,0 +1,785 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Mvc;
+using System.Web.Services.Description;
+using GRAFTECH.Models;
+using Newtonsoft.Json;
+
+namespace GRAFTECH.Services
+{
+    public class SqlService
+    {
+        public Result<List<OrderSelect>> GetOrdersSelect()
+        {
+            string message = "";
+            List<OrderSelect> orderList = new List<OrderSelect>();
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("sps_Order_Preset_List", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                while (reader.Read())
+                                {
+                                    OrderSelect order = new OrderSelect()
+                                    {
+                                        Order_ID = reader.GetInt32(reader.GetOrdinal("Order_ID")),
+                                        Short_Name = reader.GetString(reader.GetOrdinal("Short_Name")),
+                                        Order_Number = reader.GetString(reader.GetOrdinal("Order_Number"))
+                                    };
+                                    orderList.Add(order);
+                                }
+                                return Result<List<OrderSelect>>.Success(orderList);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<List<OrderSelect>>.Failure(message);
+        }
+        public Result<OrderDetail> GetOrderDetails(int Order_ID)
+        {
+            string message = "";
+            OrderDetail order = new OrderDetail();
+            try
+            {
+                //string conexionMayoreoDinamica = ConfigurationManager.ConnectionStrings["ConexionMayoreoDinamica"].ConnectionString.Replace(SERVER_NAME, "MAY" + codeMay);
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("sps_Order_Preset_EL", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@ID", Order_ID));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    order = new OrderDetail()
+                                    {
+                                        Order_ID = reader.GetInt32(reader.GetOrdinal("Order_ID")),
+                                        Measure = reader.GetString(reader.GetOrdinal("Size_Code")),
+                                        Socket = reader.GetString(reader.GetOrdinal("Socket_Description")),
+                                        MeasurementSystemCode = reader.GetString(reader.GetOrdinal("Measurement_System_Code")),
+                                        PiecesPerTruck = reader.GetInt32(reader.GetOrdinal("Electrode_Per_Truck")),
+                                        PiecesPerPallet = reader.GetByte(reader.GetOrdinal("Pieces_Per_Pallet")),
+                                        Language_Code = reader.GetString(reader.GetOrdinal("Language_Code")),
+                                        Package_Dunnage_ID = reader.GetInt32(reader.GetOrdinal("Package_Dunnage_ID")),
+                                        Ship_Flag = reader.GetByte(reader.GetOrdinal("Ship_Flag")),
+                                        PIN_PN_1_MONTERREY = reader.GetString(reader.GetOrdinal("PIN_PN_1_MONTERREY")),
+                                        Precet = reader.GetString(reader.GetOrdinal("Precet"))
+                                    };
+                                }
+                            }
+                            return Result<OrderDetail>.Success(order);
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<OrderDetail>.Failure(message);
+        }
+        //spr_Detail_Preset_EL
+        public Result<List<ElectrodeDetail>> GetElectrodeDetail(int Order_ID)
+        {
+            string message = "";
+            List<ElectrodeDetail> ElectrodeDetailList = new List<ElectrodeDetail>();
+
+            try
+            {
+                //string conexionMayoreoDinamica = ConfigurationManager.ConnectionStrings["ConexionMayoreoDinamica"].ConnectionString.Replace(SERVER_NAME, "MAY" + codeMay);
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spr_Detail_Preset_EL", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@ID", Order_ID));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                while (reader.Read())
+                                {
+                                    ElectrodeDetail order = new ElectrodeDetail()
+                                    {
+                                        Order_Detail_Id = reader.GetInt32(reader.GetOrdinal("Order_Detail_Id")),
+                                        FO_Number = reader.GetString(reader.GetOrdinal("FO_Number")),
+                                        BOS_Number = reader.GetString(reader.GetOrdinal("BOS_Number")),
+                                        Mch_Pin_Number = reader.GetString(reader.GetOrdinal("Mch_Pin_Number")),
+                                        Mch_Pin_Precet_Reading = reader.GetFloat(reader.GetOrdinal("Mch_Pin_Precet_Reading")),
+                                        Mch_Torque_Value = reader.GetFloat(reader.GetOrdinal("Mch_Torque_Value")),
+                                        Pallet_Number = reader.GetInt32(reader.GetOrdinal("Pallet_Number")),
+                                        Truck_Number = reader.GetInt32(reader.GetOrdinal("Truck_Number")),
+                                        Language_Code = reader.GetString(reader.GetOrdinal("Language_Code")),
+                                        Stencil_Id = reader.GetString(reader.GetOrdinal("Stencil_Id")),
+                                        First_Piece_In_Pallet = reader.GetString(reader.GetOrdinal("First_Piece_In_Pallet")),
+                                        ORDER_PALLET_LANG = reader.GetString(reader.GetOrdinal("ORDER_PALLET_LANG")),
+                                        ElectPrint = reader.GetString(reader.GetOrdinal("ElectPrint"))
+                                    };
+                                    ElectrodeDetailList.Add(order);
+                                }
+                            }
+                            return Result<List<ElectrodeDetail>>.Success(ElectrodeDetailList);
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<List<ElectrodeDetail>>.Failure(message);
+        }
+        public Result<bool> VerifyElectrodes(int Order_ID)
+        {
+            string message = "";
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spa_Verify_Electrodes", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@ID", Order_ID));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            int result = cmd.ExecuteNonQuery();
+                            return Result<bool>.Success(true);
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<bool>.Failure(message);
+        }
+        public Result<bool> RecalculatePallets(int Order_ID)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spu_Recalculate_Order_Detail_Pallets", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Order_Id", Order_ID));
+
+                        int result = cmd.ExecuteNonQuery();
+                        return Result<bool>.Success(true);
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<bool>.Failure(message);
+        }
+        public Result<string> GetPinPn(string PinId)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("sps_Precet_PinPN", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@PinId", PinId));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    string PinPnLn = reader.GetString(reader.GetOrdinal("PinPN"));
+                                    return Result<string>.Success(PinPnLn);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<string>.Failure(message);
+        }
+        public int ExistsNiple(string NipleId, string FO_Number)
+        {
+            string message = "";
+
+            int yearDigit = Convert.ToInt32(NipleId.Substring(1, 1));
+            string actualYear = DateTime.Today.Year.ToString();
+            actualYear = actualYear.Remove(3);
+            actualYear = actualYear + yearDigit.ToString();
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spe_Niple_EL", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Pin_Year", actualYear));
+                        cmd.Parameters.Add(new SqlParameter("@PinLbl", NipleId));
+                        cmd.Parameters.Add(new SqlParameter("@FO_Number", FO_Number));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    int valueExists = reader.GetInt32(reader.GetOrdinal(""));
+                                    return valueExists;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return 0;
+        }
+        public Result<string> InsertPresetPinsMchMaster(int Order_ID, string BosNumber, string SizeCode, int Package, string PinNumber, decimal Lecture, decimal Torque)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spi_Detail_Preset_EL", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Order_Id", Order_ID));
+                        cmd.Parameters.Add(new SqlParameter("@BOS_Number", BosNumber));
+                        cmd.Parameters.Add(new SqlParameter("@Size_Code", SizeCode));
+                        cmd.Parameters.Add(new SqlParameter("@PackageDunnage", Package));
+                        cmd.Parameters.Add(new SqlParameter("@PinLbl", PinNumber));
+                        cmd.Parameters.Add(new SqlParameter("@PinReading", Lecture));
+                        cmd.Parameters.Add(new SqlParameter("@PinTorque", Torque));
+
+                        int result = cmd.ExecuteNonQuery();
+                        return Result<string>.Success("Exitoso");
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<string>.Failure(message);
+        }
+        public Result<string> UpdatePresetPinsMchMaster(int OrderDetailID, string FO_Number, string BosNumber, string PinYear, string PinNumber, decimal Lecture, int PalletNumber, int TruckNumber, decimal Torque)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spu_Detail_Preset_EL", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Order_Detail_ID", OrderDetailID));
+                        cmd.Parameters.Add(new SqlParameter("@OF_Number", FO_Number));
+                        cmd.Parameters.Add(new SqlParameter("@BOS_Number", BosNumber));
+                        cmd.Parameters.Add(new SqlParameter("@Pin_Year", Convert.ToInt32(PinYear)));
+                        cmd.Parameters.Add(new SqlParameter("@PinLbl", PinNumber));
+                        cmd.Parameters.Add(new SqlParameter("@Pin_Reading", Lecture));
+                        cmd.Parameters.Add(new SqlParameter("@Pallet_Number", PalletNumber));
+                        cmd.Parameters.Add(new SqlParameter("@Truck_Number", TruckNumber));
+                        cmd.Parameters.Add(new SqlParameter("@Pin_Torque", Torque));
+
+                        int result = cmd.ExecuteNonQuery();
+                        return Result<string>.Success("Exitoso");
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<string>.Failure(message);
+        }
+        public Result<ElectrodeLabel> GetDataToPrintElectrode(string FO_Number, string BosNumber)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spr_Electrode_Label1", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@FO_Number", FO_Number));
+                        cmd.Parameters.Add(new SqlParameter("@BOS_Number", BosNumber));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    ElectrodeLabel label = new ElectrodeLabel()
+                                    {
+                                        CodeQR = reader.GetString(reader.GetOrdinal("CodeQR")),
+                                        ELECTRODE_SIZE_MM = reader.GetString(reader.GetOrdinal("ELECTRODE_SIZE_MM")),
+                                        ELECTRODE_SIZE_INCHES = reader.GetString(reader.GetOrdinal("ELECTRODE_SIZE_INCHES")),
+                                        BOS_NUMBER = reader.GetString(reader.GetOrdinal("BOS_NUMBER")),
+                                        IECNumber = reader.GetString(reader.GetOrdinal("IECNumber")),
+                                        ELECTRODE_LENGTH_MM = reader.GetDouble(reader.GetOrdinal("ELECTRODE_LENGTH_MM")),
+                                        ELECTRODE_LENGTH_INCHES = reader.GetDouble(reader.GetOrdinal("ELECTRODE_LENGTH_INCHES")),
+                                        ELECTRODE_WEIGHT_KG = reader.GetDouble(reader.GetOrdinal("ELECTRODE_WEIGHT_KG")),
+                                        ELECTRODE_WEIGHT_POUNDS = reader.GetDouble(reader.GetOrdinal("ELECTRODE_WEIGHT_POUNDS")),
+                                        PIN_WEIGHT_KG = reader.GetDouble(reader.GetOrdinal("PIN_WEIGHT_KG")),
+                                        PIN_WEIGHT_POUNDS = reader.GetDouble(reader.GetOrdinal("PIN_WEIGHT_POUNDS")),
+                                        NET_WEIGHT_KG = reader.GetDouble(reader.GetOrdinal("NET_WEIGHT_KG")),
+                                        NET_WEIGHT_POUNDS = reader.GetDouble(reader.GetOrdinal("NET_WEIGHT_POUNDS")),
+                                        CodeBr = reader.GetString(reader.GetOrdinal("CodeBr"))
+                                    };
+                                    return Result<ElectrodeLabel>.Success(label);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<ElectrodeLabel>.Failure(message);
+        }
+        public Result<PalletLabel> GetDataToPrintPallet(int Order_ID, int Pallet_Number)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("sps_Order_Pallet_UP", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Order_ID", Order_ID));
+                        cmd.Parameters.Add(new SqlParameter("@Pallet_Number", Pallet_Number));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    PalletLabel label = new PalletLabel()
+                                    {
+                                        PALLET_NUMBER = reader.IsDBNull(reader.GetOrdinal("PALLET_NUMBER")) ? 0 : reader.GetInt32(reader.GetOrdinal("PALLET_NUMBER")),
+                                        ORDER_NUMBER = reader.IsDBNull(reader.GetOrdinal("ORDER_NUMBER")) ? "" : reader.GetString(reader.GetOrdinal("ORDER_NUMBER")),
+                                        Long_Name = reader.IsDBNull(reader.GetOrdinal("Long_Name")) ? "" : reader.GetString(reader.GetOrdinal("Long_Name")),
+                                        ADDRESS_1 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_1")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_1")),
+                                        ADDRESS_2 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_2")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_2")),
+                                        ADDRESS_3 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_3")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_3")),
+                                        ADDRESS_4 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_4")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_4")),
+                                        SHIP_DATE = reader.IsDBNull(reader.GetOrdinal("SHIP_DATE")) ? "" : reader.GetString(reader.GetOrdinal("SHIP_DATE")),
+                                        CUSTOMER_ORDER_NUMBER = reader.IsDBNull(reader.GetOrdinal("CUSTOMER_ORDER_NUMBER")) ? "" : reader.GetString(reader.GetOrdinal("CUSTOMER_ORDER_NUMBER")),
+                                        STENCIL_SEQUENCE = reader.IsDBNull(reader.GetOrdinal("STENCIL_SEQUENCE")) ? 0 : reader.GetInt32(reader.GetOrdinal("STENCIL_SEQUENCE")),
+                                        STENCIL_SEQUENCE_LABEL = reader.IsDBNull(reader.GetOrdinal("STENCIL_SEQUENCE_LABEL")) ? "" : reader.GetString(reader.GetOrdinal("STENCIL_SEQUENCE_LABEL")),
+                                        NET_WEIGHT = reader.IsDBNull(reader.GetOrdinal("NET_WEIGHT")) ? 0 : reader.GetDouble(reader.GetOrdinal("NET_WEIGHT")),
+                                        NET_WEIGHT_LB = reader.IsDBNull(reader.GetOrdinal("NET_WEIGHT_LB")) ? 0 : reader.GetDouble(reader.GetOrdinal("NET_WEIGHT_LB")),
+                                        GROSS_WEIGHT = reader.IsDBNull(reader.GetOrdinal("GROSS_WEIGHT")) ? 0 : reader.GetDouble(reader.GetOrdinal("GROSS_WEIGHT")),
+                                        GROSS_WEIGHT_LB = reader.IsDBNull(reader.GetOrdinal("GROSS_WEIGHT_LB")) ? 0 : reader.GetDouble(reader.GetOrdinal("GROSS_WEIGHT_LB")),
+                                        PALLET_COUNT = reader.IsDBNull(reader.GetOrdinal("PALLET_COUNT")) ? 0 : reader.GetInt32(reader.GetOrdinal("PALLET_COUNT")),
+                                        PIECES_PER_PALLET = reader.IsDBNull(reader.GetOrdinal("PIECES_PER_PALLET")) ? 0 : reader.GetInt32(reader.GetOrdinal("PIECES_PER_PALLET")),
+                                        PIECE_COUNT = reader.IsDBNull(reader.GetOrdinal("PIECE_COUNT")) ? 0 : reader.GetInt32   (reader.GetOrdinal("PIECE_COUNT")),
+                                        COMPANY_NAME = reader.IsDBNull(reader.GetOrdinal("COMPANY_NAME")) ? "" : reader.GetString(reader.GetOrdinal("COMPANY_NAME")),
+                                        COMPANY_ADDRESS = reader.IsDBNull(reader.GetOrdinal("COMPANY_ADDRESS")) ? "" : reader.GetString(reader.GetOrdinal("COMPANY_ADDRESS")),
+                                        ORDER_TYPE = reader.IsDBNull(reader.GetOrdinal("ORDER_TYPE")) ? "" : reader.GetString(reader.GetOrdinal("ORDER_TYPE")),
+                                        GRADE = reader.IsDBNull(reader.GetOrdinal("GRADE")) ? "" : reader.GetString(reader.GetOrdinal("GRADE")),
+                                        DIAMETER_MM = reader.IsDBNull(reader.GetOrdinal("DIAMETER_MM")) ? 0 : reader.GetInt32(reader.GetOrdinal("DIAMETER_MM")),
+                                        LENGTH_MM = reader.IsDBNull(reader.GetOrdinal("LENGTH_MM")) ? 0 : reader.GetInt32(reader.GetOrdinal("LENGTH_MM")),
+                                        ADDITIONAL_INFO = reader.IsDBNull(reader.GetOrdinal("ADDITIONAL_INFO")) ? "" : reader.GetString(reader.GetOrdinal("ADDITIONAL_INFO")),
+                                        PART_NUMBER = reader.IsDBNull(reader.GetOrdinal("PART_NUMBER")) ? "" : reader.GetString(reader.GetOrdinal("PART_NUMBER")),
+                                        Grade2 = reader.IsDBNull(reader.GetOrdinal("Grade2")) ? "" : reader.GetString(reader.GetOrdinal("Grade2"))
+                                    };
+                                    return Result<PalletLabel>.Success(label);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<PalletLabel>.Failure(message);
+        }
+        public string GetIpToPrint(string Label)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("SELECT IP FROM Printers WHERE Label = @Label", conn))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Label", Label));
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    string IP = reader.GetString(reader.GetOrdinal("IP"));
+                                    return IP;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return message;
+        }
+        public Result<bool> DeleteOrderDetail(int Order_Detail_ID)
+        {
+            string message = "";
+
+            try
+            {
+                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
+                using (SqlConnection conn = new SqlConnection(str))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("spd_Order_Detail", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+                        cmd.Parameters.Add(new SqlParameter("@Order_Detail_ID", Order_Detail_ID));
+
+                        int result = cmd.ExecuteNonQuery();
+                        return Result<bool>.Success(true);
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Error al ejecutar la consulta.";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return Result<bool>.Failure(message);
+        }
+
+    }
+}

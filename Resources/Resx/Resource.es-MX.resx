@@ -1,0 +1,699 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ORDER_lblCapTGDunnageTW" xml:space="preserve">
+    <value>Peso total tara</value>
+  </data>
+  <data name="ORDER_lblCapTGNetGraphiteW" xml:space="preserve">
+    <value>Peso neto Grafito</value>
+  </data>
+  <data name="TABS_Shipment" xml:space="preserve">
+    <value>Embarque</value>
+  </data>
+  <data name="NPP_lblTruckNumber" xml:space="preserve">
+    <value>Num. de Camion</value>
+  </data>
+  <data name="PLABEL_lblPieces" xml:space="preserve">
+    <value>NO. DE PIEZAS </value>
+  </data>
+  <data name="PLABEL_lblPallet" xml:space="preserve">
+    <value>NO. DE PALETA</value>
+  </data>
+  <data name="ORDER_lblCapTGPackageDunnage" xml:space="preserve">
+    <value>Peso tara</value>
+  </data>
+  <data name="ORDER_lblCapTGDeviationFlagOptionMajor" xml:space="preserve">
+    <value>Mayor</value>
+  </data>
+  <data name="ORDER_lblCapTGDeviationFlagOptionMinor" xml:space="preserve">
+    <value>Menor</value>
+  </data>
+  <data name="ORDER_btnAceptar" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="HT_lblCapTHPallet" xml:space="preserve">
+    <value>Paleta</value>
+  </data>
+  <data name="HOME_chkPending" xml:space="preserve">
+    <value>Ordenes Pendientes</value>
+  </data>
+  <data name="NOTES_grdCapTN2" xml:space="preserve">
+    <value>Descripcion Corta</value>
+  </data>
+  <data name="NOTES_grdCapTN3" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="NOTES_grdCapTN4" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="HOME_lblHeadConsulta" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="ORDER_lblCapTGEstimatedSD" xml:space="preserve">
+    <value>Fecha estimada de embarque</value>
+  </data>
+  <data name="HT_lblCapTHWeight" xml:space="preserve">
+    <value>Peso</value>
+  </data>
+  <data name="DETAIL_lblCapTDFONum" xml:space="preserve">
+    <value>Num. de OF</value>
+  </data>
+  <data name="TABS_Discrepancy" xml:space="preserve">
+    <value>Desviaciones</value>
+  </data>
+  <data name="ELABEL_lblCylinderLength" xml:space="preserve">
+    <value>LONG. CLNDR.</value>
+  </data>
+  <data name="TABS_Reports" xml:space="preserve">
+    <value>Reportes</value>
+  </data>
+  <data name="ORDER_lblCapTGVehicle" xml:space="preserve">
+    <value>Tipo de vehiculo</value>
+  </data>
+  <data name="ELABEL_lblElectrodeWeight" xml:space="preserve">
+    <value>PESO ELEC.</value>
+  </data>
+  <data name="ORDER_lblCapTGQualityCertificate" xml:space="preserve">
+    <value>Cert Calidad</value>
+  </data>
+  <data name="DEVIATION_lblClient" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="ORDER_labelNPP" xml:space="preserve">
+    <value>Incluir Información de Niples</value>
+  </data>
+  <data name="ELABEL_lblElectrodeLength" xml:space="preserve">
+    <value>LONG. ELEC.</value>
+  </data>
+  <data name="ORDER_lblCapTGCustomer" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="DEVIATION_lblCapTGDeviationFlag" xml:space="preserve">
+    <value>Seleccionar Desviación</value>
+  </data>
+  <data name="HT_lblCapTHQuantity" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="SHIPMENT_grdCapTS6" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="SHIPMENT_grdCapTS4" xml:space="preserve">
+    <value>Identificacion del vehiculo</value>
+  </data>
+  <data name="SHIPMENT_grdCapTS5" xml:space="preserve">
+    <value>Identificacion del transportista</value>
+  </data>
+  <data name="SHIPMENT_grdCapTS2" xml:space="preserve">
+    <value>Num. de camion</value>
+  </data>
+  <data name="SHIPMENT_grdCapTS3" xml:space="preserve">
+    <value>Fecha de embarque</value>
+  </data>
+  <data name="DEVIATION_LnkCloseDev" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="HOME_chkShipped" xml:space="preserve">
+    <value>Ordenes embarcadas</value>
+  </data>
+  <data name="PLIST_lnkPrintAll" xml:space="preserve">
+    <value>Imprimir todas</value>
+  </data>
+  <data name="DETAIL_btnTDValidate" xml:space="preserve">
+    <value>Validar Electrodos</value>
+  </data>
+  <data name="PLABEL_Label8" xml:space="preserve">
+    <value>INFO. ADICIONAL</value>
+  </data>
+  <data name="PLABEL_Label2" xml:space="preserve">
+    <value>PESO BRUTO (LB)</value>
+  </data>
+  <data name="PLABEL_Label3" xml:space="preserve">
+    <value>FECHA DE EMBARQUE</value>
+  </data>
+  <data name="PLABEL_Label1" xml:space="preserve">
+    <value>PESO NETO (LB)</value>
+  </data>
+  <data name="PLABEL_Label7" xml:space="preserve">
+    <value>NO. ORDEN GRAFTECH</value>
+  </data>
+  <data name="PLIST_grdPalletList1" xml:space="preserve">
+    <value>Num. de Paleta</value>
+  </data>
+  <data name="PLABEL_lblDimensions" xml:space="preserve">
+    <value>DIMENSIONES</value>
+  </data>
+  <data name="NPP_grdCapTP10" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="DEVIATION_lblCoke" xml:space="preserve">
+    <value>Coke</value>
+  </data>
+  <data name="NOTES_btnCapTNAdd" xml:space="preserve">
+    <value>Guardar Nota</value>
+  </data>
+  <data name="HOME_lblEstimatedShipDate" xml:space="preserve">
+    <value>Fecha Estimada de Embarque</value>
+  </data>
+  <data name="ELIST_lnkPrintAll" xml:space="preserve">
+    <value>Imprimir todas</value>
+  </data>
+  <data name="NPP_lblPinType" xml:space="preserve">
+    <value>Tipo de Niple</value>
+  </data>
+  <data name="NPP_lblMachiningRunNumber" xml:space="preserve">
+    <value>Num.de corrida de maquinado</value>
+  </data>
+  <data name="ORDER_lblCapTGCustomerOrderNum" xml:space="preserve">
+    <value>Num. de orden del cliente</value>
+  </data>
+  <data name="NPP_lblPinGrade" xml:space="preserve">
+    <value>Grado del Niple</value>
+  </data>
+  <data name="HOME_grdConsulta9" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="HOME_grdConsulta8" xml:space="preserve">
+    <value>LE</value>
+  </data>
+  <data name="HOME_grdConsulta3" xml:space="preserve">
+    <value>Num.de orden del cliente</value>
+  </data>
+  <data name="HOME_grdConsulta2" xml:space="preserve">
+    <value>Num. de Orden</value>
+  </data>
+  <data name="HOME_grdConsulta5" xml:space="preserve">
+    <value>Cliente Corto</value>
+  </data>
+  <data name="HOME_grdConsulta4" xml:space="preserve">
+    <value>Cliente Largo</value>
+  </data>
+  <data name="HOME_grdConsulta7" xml:space="preserve">
+    <value>CC</value>
+  </data>
+  <data name="HOME_grdConsulta6" xml:space="preserve">
+    <value>Estatus</value>
+  </data>
+  <data name="ORDER_lblCapTGStencilCode" xml:space="preserve">
+    <value>Codigo Stencil</value>
+  </data>
+  <data name="LOGIN_lblUsername" xml:space="preserve">
+    <value>Usuario</value>
+  </data>
+  <data name="ELABEL_lblSockSize" xml:space="preserve">
+    <value>TAMAÑO SOCKET</value>
+  </data>
+  <data name="SHIPMENT_lblShpVehicleID" xml:space="preserve">
+    <value>Identificacion del vehiculo</value>
+  </data>
+  <data name="PLABEL_lblOrder" xml:space="preserve">
+    <value>NO. ORDEN CLIENTE</value>
+  </data>
+  <data name="PLABEL_lblGross" xml:space="preserve">
+    <value>PESO BRUTO (KG)</value>
+  </data>
+  <data name="PLABEL_lblGrade" xml:space="preserve">
+    <value>GRADO</value>
+  </data>
+  <data name="ORDER_LblCapTGNPP" xml:space="preserve">
+    <value>Niple Preceteado</value>
+  </data>
+  <data name="HT_lblCapTHDunnage" xml:space="preserve">
+    <value>Tara</value>
+  </data>
+  <data name="ELABEL_lblElectrodeSize" xml:space="preserve">
+    <value>TAMAÑO ELEC.</value>
+  </data>
+  <data name="SHIPMENT_btnShpShipOrder" xml:space="preserve">
+    <value>Embarcar orden</value>
+  </data>
+  <data name="NPP_btnTPNew" xml:space="preserve">
+    <value>Nuevo Niple no preceteado</value>
+  </data>
+  <data name="NPP_btnTPAdd" xml:space="preserve">
+    <value>Guardar Niples no preceteados</value>
+  </data>
+  <data name="HOME_btnMostrar" xml:space="preserve">
+    <value>Mostrar Ordenes</value>
+  </data>
+  <data name="DETAIL_btnTDSendDocuments" xml:space="preserve">
+    <value>Enviar Documentos</value>
+  </data>
+  <data name="HT_grdCapTH3" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="HT_grdCapTH2" xml:space="preserve">
+    <value>Herramienta de manejo</value>
+  </data>
+  <data name="HT_grdCapTH5" xml:space="preserve">
+    <value>Peso</value>
+  </data>
+  <data name="HT_grdCapTH4" xml:space="preserve">
+    <value>Num. de camion</value>
+  </data>
+  <data name="HT_grdCapTH7" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="HT_grdCapTH6" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="NPP_lblPalletWeight" xml:space="preserve">
+    <value>Peso de la Paleta</value>
+  </data>
+  <data name="STENCIL_Label355" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="STENCIL_Label255" xml:space="preserve">
+    <value>Usuario</value>
+  </data>
+  <data name="DETAIL_lblCapTDBOSNum" xml:space="preserve">
+    <value>Num. de BOS</value>
+  </data>
+  <data name="HT_lblCapTHTruckNum" xml:space="preserve">
+    <value>Num.de camion</value>
+  </data>
+  <data name="ORDER_lblCapTGCarrier" xml:space="preserve">
+    <value>Transportista</value>
+  </data>
+  <data name="DETAIL_btnSaveElectrode" xml:space="preserve">
+    <value>Guardar Electrodo</value>
+  </data>
+  <data name="HOME_lblHeadCaptura" xml:space="preserve">
+    <value>Captura de datos</value>
+  </data>
+  <data name="TABS_NPP" xml:space="preserve">
+    <value>NPP</value>
+  </data>
+  <data name="HT_lblCapTHHandlingTool" xml:space="preserve">
+    <value>Herramienta de manejo</value>
+  </data>
+  <data name="HOME_chkNonPrecetPin" xml:space="preserve">
+    <value>Niples</value>
+  </data>
+  <data name="HOME_grdConsulta10" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="ORDER_lblCapTGWorkOrderNum" xml:space="preserve">
+    <value>Num. de orden de trabajo</value>
+  </data>
+  <data name="HOME_lblOrderNum" xml:space="preserve">
+    <value>Numero de Orden</value>
+  </data>
+  <data name="ELABEL_lblPinWeight" xml:space="preserve">
+    <value>PESO NIPLE</value>
+  </data>
+  <data name="LOGIN_btnLogin" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="TABS_Handling_Tools" xml:space="preserve">
+    <value>Herramientas de manejo</value>
+  </data>
+  <data name="ELABEL_lblTotalWeight" xml:space="preserve">
+    <value>PESO TOTAL</value>
+  </data>
+  <data name="DEVIATION_lblDiameterMM" xml:space="preserve">
+    <value>Diámetro (MM)</value>
+  </data>
+  <data name="HOME_lblCustomerOrdNum" xml:space="preserve">
+    <value>Numero de Orden de Cliente</value>
+  </data>
+  <data name="ORDER_btnCancelar" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="NPP_lblNumberOfNonPrecetPin" xml:space="preserve">
+    <value>Cantidad de Niples no preceteados</value>
+  </data>
+  <data name="ELABEL_lblStatus" xml:space="preserve">
+    <value>EMBARQUE</value>
+  </data>
+  <data name="PLABEL_lblOrderType" xml:space="preserve">
+    <value>ELECTRODOS GRAFITADOS</value>
+  </data>
+  <data name="ELABEL_lblBosNumber" xml:space="preserve">
+    <value>NUMERO BOS</value>
+  </data>
+  <data name="ORDER_lblCapTGQuantityOrdered" xml:space="preserve">
+    <value>Cantidad ordenada</value>
+  </data>
+  <data name="TABS_Detail" xml:space="preserve">
+    <value>Detalle</value>
+  </data>
+  <data name="ORDER_lblCapTGShipDate" xml:space="preserve">
+    <value>Fecha de Embarque</value>
+  </data>
+  <data name="NPP_lblMachiningDate" xml:space="preserve">
+    <value>Fecha de Maquinado</value>
+  </data>
+  <data name="NPP_grdCapTP3" xml:space="preserve">
+    <value>Numero corrida Maquinado</value>
+  </data>
+  <data name="NPP_grdCapTP2" xml:space="preserve">
+    <value>Num. de niple no preceteado</value>
+  </data>
+  <data name="NPP_grdCapTP7" xml:space="preserve">
+    <value>Peso de la Paleta</value>
+  </data>
+  <data name="NPP_grdCapTP6" xml:space="preserve">
+    <value>Lote de Niple</value>
+  </data>
+  <data name="NPP_grdCapTP5" xml:space="preserve">
+    <value>Tipo de Niple</value>
+  </data>
+  <data name="NPP_grdCapTP4" xml:space="preserve">
+    <value>Grado del Niple</value>
+  </data>
+  <data name="NPP_grdCapTP9" xml:space="preserve">
+    <value>Num. de Camion</value>
+  </data>
+  <data name="NPP_grdCapTP8" xml:space="preserve">
+    <value>Pallet Dunnage</value>
+  </data>
+  <data name="ORDER_lblCapTGDeviationFlag" xml:space="preserve">
+    <value>Desviación</value>
+  </data>
+  <data name="ORDER_lblPackageDunnage" xml:space="preserve">
+    <value>Piezas por paleta</value>
+  </data>
+  <data name="ELABEL_lblSocketSize" xml:space="preserve">
+    <value>CODIGO SOCK.</value>
+  </data>
+  <data name="ELIST_grdElectrodeList3" xml:space="preserve">
+    <value>Num. BOS</value>
+  </data>
+  <data name="ELIST_grdElectrodeList2" xml:space="preserve">
+    <value>Num. FO</value>
+  </data>
+  <data name="ELIST_grdElectrodeList5" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ELIST_grdElectrodeList4" xml:space="preserve">
+    <value>Num. Camion</value>
+  </data>
+  <data name="DEVIATION_lnkFilter" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="DETAIL_btnTDAdd" xml:space="preserve">
+    <value>Agregar Electrodo</value>
+  </data>
+  <data name="DEVIATION_lblLengthMM" xml:space="preserve">
+    <value>Longitud (MM)</value>
+  </data>
+  <data name="SHIPMENT_lblShpTruckNumber" xml:space="preserve">
+    <value>Num. de camion</value>
+  </data>
+  <data name="HT_btnTHAdd" xml:space="preserve">
+    <value>Guardar Herramienta de manejo</value>
+  </data>
+  <data name="HT_btnTHNew" xml:space="preserve">
+    <value>Nueva Herramienta de manejo</value>
+  </data>
+  <data name="DEVIATION_GvMayorDeviation3" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="DEVIATION_GvMayorDeviation2" xml:space="preserve">
+    <value>Medida</value>
+  </data>
+  <data name="DEVIATION_GvMayorDeviation1" xml:space="preserve">
+    <value>No. Parte</value>
+  </data>
+  <data name="DEVIATION_GvMayorDeviation0" xml:space="preserve">
+    <value>Seleccionar</value>
+  </data>
+  <data name="SHIPMENT_lblShpCarrierID" xml:space="preserve">
+    <value>Identificacion del transportista</value>
+  </data>
+  <data name="ORDER_lblCapTGGrossWeight" xml:space="preserve">
+    <value>Peso Bruto</value>
+  </data>
+  <data name="ORDER_lblCapTGSocketCode" xml:space="preserve">
+    <value>Codigo de socket</value>
+  </data>
+  <data name="STENCIL_LblMoveStencil" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="NPP_lblPinLot" xml:space="preserve">
+    <value>Lote de Niple</value>
+  </data>
+  <data name="HOME_lblShipDateAnd" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="ELIST_lblElectrodeLabels" xml:space="preserve">
+    <value>Etiquetas de Electrodo</value>
+  </data>
+  <data name="ELABEL_lblMadeIn" xml:space="preserve">
+    <value>HECHO EN MEXICO</value>
+  </data>
+  <data name="HOME_lblWorkOrdNum" xml:space="preserve">
+    <value>Numero de Orden de Trabajo</value>
+  </data>
+  <data name="HOME_lblShipDate" xml:space="preserve">
+    <value>Fecha de Embarque entre</value>
+  </data>
+  <data name="DEVIATION_LnkMayorDeviation" xml:space="preserve">
+    <value>Desviación Mayor</value>
+  </data>
+  <data name="SHIPMENT_btnShpSave" xml:space="preserve">
+    <value>Guardar informacion del camion</value>
+  </data>
+  <data name="HOME_chkCpsNotFound" xml:space="preserve">
+    <value>CPS no encontrado</value>
+  </data>
+  <data name="STENCIL_btnUpdateStencilSecuence" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="ORDER_lblCapTGSizeCode" xml:space="preserve">
+    <value>Medida</value>
+  </data>
+  <data name="DEVIATION_BtnSaveDeviation" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="ORDER_lblCapTGElectrodeTW" xml:space="preserve">
+    <value>Peso total electrodos</value>
+  </data>
+  <data name="PLABEL_lblOf" xml:space="preserve">
+    <value>DE</value>
+  </data>
+  <data name="PLABEL_lblTo" xml:space="preserve">
+    <value>PARA</value>
+  </data>
+  <data name="PLABEL_lblMadeIn" xml:space="preserve">
+    <value>ORIGEN</value>
+  </data>
+  <data name="STENCIL_btnCancel" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="DEVIATION_LblMoveDeviation" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="DEVIATION_ConfirmButtonDeviation" xml:space="preserve">
+    <value>¿Está seguro que desea guardar estos datos?</value>
+  </data>
+  <data name="LOGIN_lblPassword" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="HOME_lblStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ORDER_lblCapTGDeviationFlagOptionNo" xml:space="preserve">
+    <value>No Aplica</value>
+  </data>
+  <data name="NOTES_btnCapTNew" xml:space="preserve">
+    <value>Nueva Nota</value>
+  </data>
+  <data name="SHIPMENT_lblShpShipDate" xml:space="preserve">
+    <value>Fecha de Embarque</value>
+  </data>
+  <data name="DETAIL_lblUseNpp" xml:space="preserve">
+    <value>Usar Niple Preceteado</value>
+  </data>
+  <data name="NOTES_lblCapTNDesc" xml:space="preserve">
+    <value>Nota descriptiva</value>
+  </data>
+  <data name="DEVIATION_LnkMinorDeviation" xml:space="preserve">
+    <value>Desviación Menor</value>
+  </data>
+  <data name="TABS_Notes" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="TABS_Order" xml:space="preserve">
+    <value>Orden</value>
+  </data>
+  <data name="ORDER_lblCapTGTotalWeight" xml:space="preserve">
+    <value>Peso total Niples</value>
+  </data>
+  <data name="DETAIL_grdCapTD8" xml:space="preserve">
+    <value>Transfer?</value>
+  </data>
+  <data name="DETAIL_grdCapTD2" xml:space="preserve">
+    <value>Num. OF</value>
+  </data>
+  <data name="DETAIL_grdCapTD3" xml:space="preserve">
+    <value>Num. BOS</value>
+  </data>
+  <data name="DETAIL_grdCapTD4" xml:space="preserve">
+    <value>Num. Camion</value>
+  </data>
+  <data name="DETAIL_grdCapTD5" xml:space="preserve">
+    <value>Num. de Paleta</value>
+  </data>
+  <data name="DETAIL_grdCapTD6" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="DETAIL_grdCapTD7" xml:space="preserve">
+    <value>Remaquinado?</value>
+  </data>
+  <data name="NPP_lblPalletDunnage" xml:space="preserve">
+    <value>Pallet Dunnage</value>
+  </data>
+  <data name="HOME_btnAgregar" xml:space="preserve">
+    <value>Agregar una orden</value>
+  </data>
+  <data name="HOME_chkTallied" xml:space="preserve">
+    <value>Material no terminado</value>
+  </data>
+  <data name="ORDER_lblCapTGT2Note" xml:space="preserve">
+    <value>T2 Notas</value>
+  </data>
+  <data name="ORDER_lblCapTGStencilSequence" xml:space="preserve">
+    <value>Secuencia Stencil</value>
+  </data>
+  <data name="ORDER_lblCapTGStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="PLIST_lblPalletList" xml:space="preserve">
+    <value>Etiquetas de Paleta</value>
+  </data>
+  <data name="ORDER_lblCapTGElecXTruck" xml:space="preserve">
+    <value>Electrodes por camion</value>
+  </data>
+  <data name="ORDER_lblCapTGPackageType" xml:space="preserve">
+    <value>Tipo de Empaque</value>
+  </data>
+  <data name="STENCIL_LblValidateUserPassword" xml:space="preserve">
+    <value>El usuario/ password es incorrecto</value>
+  </data>
+  <data name="HOME_lblCustomer" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="DETAIL_lblPalletNumber" xml:space="preserve">
+    <value>Num. de Paleta</value>
+  </data>
+  <data name="PLABEL_lblNet" xml:space="preserve">
+    <value>PESO NETO (KG)</value>
+  </data>
+</root>
