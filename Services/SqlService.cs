@@ -15,14 +15,16 @@ namespace GRAFTECH.Services
 {
     public class SqlService
     {
+        string connectionString = ConfigurationManager.ConnectionStrings["DbConnection"].ConnectionString;
+
         public Result<List<OrderSelect>> GetOrdersSelect()
         {
             string message = "";
             List<OrderSelect> orderList = new List<OrderSelect>();
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -80,9 +82,7 @@ namespace GRAFTECH.Services
             OrderDetail order = new OrderDetail();
             try
             {
-                //string conexionMayoreoDinamica = ConfigurationManager.ConnectionStrings["ConexionMayoreoDinamica"].ConnectionString.Replace(SERVER_NAME, "MAY" + codeMay);
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -142,7 +142,6 @@ namespace GRAFTECH.Services
 
             return Result<OrderDetail>.Failure(message);
         }
-        //spr_Detail_Preset_EL
         public Result<List<ElectrodeDetail>> GetElectrodeDetail(int Order_ID)
         {
             string message = "";
@@ -150,9 +149,7 @@ namespace GRAFTECH.Services
 
             try
             {
-                //string conexionMayoreoDinamica = ConfigurationManager.ConnectionStrings["ConexionMayoreoDinamica"].ConnectionString.Replace(SERVER_NAME, "MAY" + codeMay);
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -220,8 +217,7 @@ namespace GRAFTECH.Services
             string message = "";
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -265,11 +261,9 @@ namespace GRAFTECH.Services
         public Result<bool> RecalculatePallets(int Order_ID)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -310,11 +304,9 @@ namespace GRAFTECH.Services
         public Result<string> GetPinPn(string PinId)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -372,8 +364,7 @@ namespace GRAFTECH.Services
 
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -425,11 +416,9 @@ namespace GRAFTECH.Services
         public Result<string> InsertPresetPinsMchMaster(int Order_ID, string BosNumber, string SizeCode, int Package, string PinNumber, decimal Lecture, decimal Torque)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -476,11 +465,9 @@ namespace GRAFTECH.Services
         public Result<string> UpdatePresetPinsMchMaster(int OrderDetailID, string FO_Number, string BosNumber, string PinYear, string PinNumber, decimal Lecture, int PalletNumber, int TruckNumber, decimal Torque)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -529,11 +516,9 @@ namespace GRAFTECH.Services
         public Result<ElectrodeLabel> GetDataToPrintElectrode(string FO_Number, string BosNumber)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -600,11 +585,9 @@ namespace GRAFTECH.Services
         public Result<PalletLabel> GetDataToPrintPallet(int Order_ID, int Pallet_Number)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -684,11 +667,9 @@ namespace GRAFTECH.Services
         public string GetIpToPrint(string Label)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -738,11 +719,9 @@ namespace GRAFTECH.Services
         public Result<bool> DeleteOrderDetail(int Order_Detail_ID)
         {
             string message = "";
-
             try
             {
-                string str = "Data Source=38.110.58.50;Initial Catalog=ELECTRODE;Persist Security Info=True;User ID=ELECTRODE;Password=ELECTRODE;Max Pool Size=200;";
-                using (SqlConnection conn = new SqlConnection(str))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
 
@@ -780,6 +759,5 @@ namespace GRAFTECH.Services
 
             return Result<bool>.Failure(message);
         }
-
     }
 }
