@@ -77,6 +77,11 @@ namespace GRAFTECH.Controllers
             var result = _orderService.DeleteOrderDetail(Order_Detail_ID);
             return Json(result, JsonRequestBehavior.AllowGet);
         }
+        public ActionResult VerifyPwdSup(PwdSupReq req)
+        {
+            var result = _electrodeService.VerifyPwdSup(req);
+            return Json(result, JsonRequestBehavior.AllowGet);
+        }
         public ActionResult ErrorHandler()
         {
             return View("Error");

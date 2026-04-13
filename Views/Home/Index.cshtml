@@ -22,6 +22,8 @@
         .paddingDiv {
             padding: 10px, 5px, 10px, 5px;
         }
+
+
     </style>
 
     <div class="container-fluid rounded divPrimary position-relative">
@@ -98,7 +100,7 @@
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2">
                 <button id="btnVerifyElectrodes" onclick="verifyElectrodes()" class="col-sm-12 col-md-6 col-lg-2 mb-3 btn btn-primary fw-bold">Validar Electrodos</button>
                 <button id="btnReorderPallets" onclick="reorderPallets()" class="col-sm-12 col-md-6 col-lg-2 mb-3 btn btn-secondary fw-bold">Reordenar Paletas</button>
-                <button id="btnSave" onclick="saveElectrode()" class="col-sm-12 col-md-6 col-lg-1 mb-3 btn btn-success fw-bold px-1">Guardar</button>
+                <button id="btnSave" onclick="clickBtnSave()" class="col-sm-12 col-md-6 col-lg-1 mb-3 btn btn-success fw-bold px-1">Guardar</button>
             </div>
         </div>
 
@@ -154,6 +156,34 @@
                     <button type="button" class="btn btn-danger" id="confirmDelete">Eliminar</button>
                 </div>
 
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="Mp1" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-warning bg-gradient">
+                    <h5 class="modal-title" id="staticBackdropLabel">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    Niple no corresponde al número de parte de la orden</h5>
+                </div>
+                @*<div class="modal-header border-bottom border-warning bg-light">
+                    <h5 class="modal-title fw-semibold text-dark d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                        Niple no corresponde al número de parte de la orden
+                    </h5>
+                </div>*@
+                <div class="modal-body">
+                    <h6 class="card-subtitle fw-bold">Capture contraseña para aceptar niple</h6>
+                    <div class="mt-3">
+                        <label class="form-label">Contraseña: </label>
+                        <input type="password" id="txtPwdSup" class="form-control col-3" placeholder="Contraseña" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark me-2" id="cancelButton" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning" id="confirmPwdSup">Aceptar</button>
+                </div>
             </div>
         </div>
     </div>

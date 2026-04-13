@@ -9,6 +9,7 @@ using System.Web;
 using System.Web.Mvc;
 using System.Web.Services.Description;
 using GRAFTECH.Models;
+using GRAFTECH.Models.res;
 using Newtonsoft.Json;
 
 namespace GRAFTECH.Services
@@ -329,6 +330,7 @@ namespace GRAFTECH.Services
                         }
                     }
                 }
+                return Result<string>.Failure("No se encontraron resultados");
             }
             catch (SqlException)
             {
@@ -441,6 +443,8 @@ namespace GRAFTECH.Services
             }
             catch (SqlException)
             {
+                /*System.Data.SqlClient.SqlException: 'El nombre de columna 'Sizecode' no es válido.
+El nombre de columna 'IECNUMBER' no es válido.'*/
                 message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException)
@@ -758,6 +762,61 @@ namespace GRAFTECH.Services
             }
 
             return Result<bool>.Failure(message);
+        }
+        public PasswordSupervisorRes GetPwdSup()
+        {
+            string message = "";
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("sps_MchPwdInspec", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    PasswordSupervisorRes password = new PasswordSupervisorRes()
+                                    {
+                                        Mch_Password = reader.GetString(reader.GetOrdinal("Mch_Password")),
+                                        Mch_DueDate = reader.GetDateTime(reader.GetOrdinal("Mch_DueDate"))
+                                    };
+                                    return password;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                message = "Ocurrio un error al consultar la base de datos";
+            }
+            catch (TimeoutException)
+            {
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException)
+            {
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+            }
+
+            return new PasswordSupervisorRes();
         }
     }
 }
