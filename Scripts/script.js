@@ -38,6 +38,23 @@ function loadOrdersList() {
             });
 
             $("#orderSelect").val('').trigger('change');
+        },
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -54,8 +71,22 @@ function reorderPallets() {
                 $('#OrderDetailsTable').DataTable().ajax.reload();
             }
         },
-        error: function () {
-            console.log("Ocurrio un error al reordenar los pallets ");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -93,8 +124,22 @@ function verifyElectrodes() {
                 showToast(data.Message, "error");
             }
         },
-        error: function () {
-            showToast("Ocurrio un error al verificar los electrodos", "error");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -154,8 +199,22 @@ function saveElectrode() {
                     showToast(data, "error");
                 }
             },
-            error: function () {
-                console.log("error ");
+            error: function (xhr, status, error) {
+
+                let message = "Ocurrió un error inesperado";
+
+                if (xhr.status === 0) {
+                    message = "No hay conexión con el servidor";
+                }
+                else if (xhr.status === 500) {
+                    message = "Error interno del servidor";
+                }
+                else if (status === "timeout") {
+                    message = "La solicitud tardó demasiado";
+                }
+
+                showToast(message, "error");
+                callback(false);
             }
         });
     } else {
@@ -242,13 +301,21 @@ function loadDataTable(callback) {
                 toggleTimer(true);
                 callback(true);
             },
-            //success: function () {
-            //},
             error: function (xhr, status, error) {
-                console.log("STATUS:", status);
-                console.log("ERROR:", error);
-                console.log("RESPONSE TEXT:", xhr.responseText);
-                console.log("RESPONSE JSON:", xhr.responseJSON);
+
+                let message = "Ocurrió un error inesperado";
+
+                if (xhr.status === 0) {
+                    message = "No hay conexión con el servidor";
+                }
+                else if (xhr.status === 500) {
+                    message = "Error interno del servidor";
+                }
+                else if (status === "timeout") {
+                    message = "La solicitud tardó demasiado";
+                }
+
+                showToast(message, "error");
                 callback(false);
             }
         },
@@ -331,8 +398,22 @@ function deleteElectrode(Order_Detail_Id) {
                 showToast(data, "error");
             }
         },
-        error: function () {
-            console.log("error ");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -341,7 +422,6 @@ function toggleTimer(start) {
         // Si ya existe, no crear otro
         if (intervalId !== null) return;
         intervalId = setInterval(() => {
-            console.log("Ejecutando cada 30s...");
             $('#OrderDetailsTable').DataTable().ajax.reload();
         }, 30000);
     } else {
@@ -406,17 +486,28 @@ $('#orderSelect').on('change', function () {
                     } else {
                         $("#btnSave").prop('disabled', false);
                     }
+                } else {
+                    showToast(data.Message, "error");
                 }
             },
             error: function (xhr, status, error) {
-                console.log("Error status:", status);
-                console.log("Error message:", error);
-                console.log("Response:", xhr.responseText);
-                showToast(xhr.responseText || error || "Unknown error");
+
+                let message = "Ocurrió un error inesperado";
+
+                if (xhr.status === 0) {
+                    message = "No hay conexión con el servidor";
+                }
+                else if (xhr.status === 500) {
+                    message = "Error interno del servidor";
+                }
+                else if (status === "timeout") {
+                    message = "La solicitud tardó demasiado";
+                }
+
+                showToast(message, "error");
+                callback(false);
             }
         });
-
-        //loadDataTable();
     }
 });
 //Click boton de editar
@@ -564,8 +655,21 @@ function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
                 showToast(data.Message, "error");
             }
         },
-        error: function () {
-            console.log("error ");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
             callback(false);
         }
     });
@@ -589,8 +693,22 @@ function printPallet(Pallet_Number, Order_Pallet_Lang) {
                 showToast(data.Message, "error");
             }
         },
-        error: function () {
-            showToast(data.Message, "error");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
