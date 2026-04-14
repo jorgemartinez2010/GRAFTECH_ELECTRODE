@@ -106,9 +106,9 @@ namespace GRAFTECH.Services
                                         Socket = reader.GetString(reader.GetOrdinal("Socket_Description")),
                                         MeasurementSystemCode = reader.GetString(reader.GetOrdinal("Measurement_System_Code")),
                                         PiecesPerTruck = reader.GetInt32(reader.GetOrdinal("Electrode_Per_Truck")),
-                                        PiecesPerPallet = reader.GetByte(reader.GetOrdinal("Pieces_Per_Pallet")),
+                                        PiecesPerPallet = reader.IsDBNull(reader.GetOrdinal("Pieces_Per_Pallet")) ? 0 : reader.GetByte(reader.GetOrdinal("Pieces_Per_Pallet")),
                                         Language_Code = reader.GetString(reader.GetOrdinal("Language_Code")),
-                                        Package_Dunnage_ID = reader.GetInt32(reader.GetOrdinal("Package_Dunnage_ID")),
+                                        Package_Dunnage_ID = reader.IsDBNull(reader.GetOrdinal("Package_Dunnage_ID")) ? 0 : reader.GetInt32(reader.GetOrdinal("Package_Dunnage_ID")),
                                         Ship_Flag = reader.GetByte(reader.GetOrdinal("Ship_Flag")),
                                         PIN_PN_1_MONTERREY = reader.GetString(reader.GetOrdinal("PIN_PN_1_MONTERREY")),
                                         Precet = reader.GetString(reader.GetOrdinal("Precet"))
