@@ -593,7 +593,7 @@ $(document).on('click', '.delete-btn', function () {
 });
 //Print Pallet
 $(document).on('click', '.print-pallet-btn', function () {
-
+    toggleTimer(false);
     let $btn = $(this);
 
     // Evitar doble click
@@ -612,7 +612,7 @@ $(document).on('click', '.print-pallet-btn', function () {
         rowData.Pallet_Number,
         Order_Pallet_Lang,
         function (success) {
-
+            toggleTimer(true);
             $btn.find('.spinner-border').addClass('d-none');
             $btn.find('i').removeClass('d-none');
             $btn.prop('disabled', false);
@@ -625,7 +625,7 @@ $(document).on('click', '.print-pallet-btn', function () {
 });
 //Print Electrode
 $(document).on('click', '.print-electrode-btn', function () {
-
+    toggleTimer(false);
     let $btn = $(this);
 
     // Evitar doble click
@@ -643,6 +643,7 @@ $(document).on('click', '.print-electrode-btn', function () {
         rowData.BOS_Number,
         rowData.Language_Code,
         function (success) {
+            toggleTimer(true);
 
             $btn.find('.spinner-border').addClass('d-none');
             $btn.find('i').removeClass('d-none');
