@@ -30,18 +30,22 @@ function loadOrdersList() {
         type: 'GET',
         dataType: 'json',
         success: function (data) {
-            $.each(data.Data, function (i, item) {
-                $("#orderSelect").append('<option value="' + item.Order_ID + '">' + item.Order_Number + '</option>');
-            });
-            $("#orderSelect").select2({
-                placeholder: {
-                    id: '', // the value of the option
-                    text: 'Selecciona una opción'
-                },
-                allowClear: true
-            });
+            if (data.IsSuccess) {
+                $.each(data.Data, function (i, item) {
+                    $("#orderSelect").append('<option value="' + item.Order_ID + '">' + item.Order_Number + '</option>');
+                });
+                $("#orderSelect").select2({
+                    placeholder: {
+                        id: '', // the value of the option
+                        text: 'Selecciona una opción'
+                    },
+                    allowClear: true
+                });
 
-            $("#orderSelect").val('').trigger('change');
+                $("#orderSelect").val('').trigger('change');
+            } else {
+                showToast(data.Message, "error");
+            }
         },
         error: function (xhr, status, error) {
 
