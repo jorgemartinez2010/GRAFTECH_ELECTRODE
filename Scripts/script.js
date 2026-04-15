@@ -428,11 +428,11 @@ function deleteElectrode(Order_Detail_Id) {
             Order_Detail_ID: Order_Detail_Id
         },
         success: function (data) {
-            if (data === "Exitoso") {
+            if (data.IsSuccess) {
                 $('#OrderDetailsTable').DataTable().ajax.reload();
 
             } else {
-                showToast(data, "error");
+                showToast(data.Message, "error");
             }
         },
         error: function (xhr, status, error) {
