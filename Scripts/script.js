@@ -720,7 +720,7 @@ function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
         }
     });
 }
-function printPallet(Pallet_Number, Order_Pallet_Lang) {
+function printPallet(Pallet_Number, Order_Pallet_Lang, callback) {
     let Order_ID = $('#orderSelect').val();
 
     $.ajax({
@@ -735,6 +735,7 @@ function printPallet(Pallet_Number, Order_Pallet_Lang) {
         success: function (data) {
             if (data.IsSuccess) {
                 showToast("Se imprimio etiqueta");
+                callback(true);
             } else {
                 showToast(data.Message, "error");
             }
