@@ -178,7 +178,7 @@ function clickBtnSave() {
     if (isEditElectrode === false) {
         saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLecture);
     } else {
-        editElectrode(NippleID, BosNumber, TorqueMP, MchLecture);
+        //editElectrode(NippleID, BosNumber, TorqueMP, MchLecture);
     }
 }
 function modalSupport() {
@@ -367,7 +367,7 @@ function saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLect
         }
     });
 }
-function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture) {
+function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, TruckNumber) {
     $.ajax({
         url: '/Home/EditElectrode',
         type: 'GET',
@@ -379,8 +379,8 @@ function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture) {
             Torque: TorqueMP,
             Lecture: MchLecture,
             FO_Number: lblFo,
-            PalletNumber: lblpallet,
-            TruckNumber: lbltruck,
+            PalletNumber: PalletNumber,
+            TruckNumber: TruckNumber,
             PinPNOrd: PinPNOrd
         },
         beforeSend: function () {
@@ -389,15 +389,18 @@ function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture) {
         success: function (data) {
             if (data.IsSuccess) {
                 //limpia textbox
-                cleanTextBox();
-
-                isEditElectrode = false;
+                cleanTextBoxEdit();
 
                 $('#OrderDetailsTable').DataTable().ajax.reload();
                 showToast(data.Message);
 
             } else {
                 if (data.Message === "ShowMp1") {
+                    // Cerrar modal
+                    let modalEdit = document.getElementById('ModalEditElectrode');
+                    let modal = bootstrap.Modal.getInstance(modalEdit);
+                    modal.hide();
+
                     modalSupport();
                     return;
                 }
@@ -491,8 +494,6 @@ $('#orderSelect').on('change', function () {
                 $('#txtBosNumber').val('');
                 $('#txtTorqueMP').val('');
                 $('#txtMchLecture').val('');
-
-                isEditElectrode = false;
             },
             success: function (data) {
                 if (data.IsSuccess) {
@@ -557,20 +558,23 @@ $('#orderSelect').on('change', function () {
 });
 //Click boton de editar
 $(document).on('click', '.edit-btn', function () {
-
     let table = $('#OrderDetailsTable').DataTable();
     let rowData = table.row($(this).closest('tr')).data();
 
-    $('#txtNippleID').val(rowData.Mch_Pin_Number);
-    $('#txtBosNumber').val(rowData.BOS_Number);
-    $('#txtTorqueMP').val(rowData.Mch_Pin_Precet_Reading);
-    $('#txtMchLecture').val(rowData.Mch_Torque_Value);
-    isEditElectrode = true;
-
     lblOrdDet = rowData.Order_Detail_Id;
     lblFo = rowData.FO_Number;
-    lblpallet = rowData.Pallet_Number;
-    lbltruck = rowData.Truck_Number;
+
+    let modalEdit = document.getElementById('ModalEditElectrode');
+
+    let modal = new bootstrap.Modal(modalEdit);
+    modal.show();
+
+    $('#txtEditNippleID').val(rowData.Mch_Pin_Number);
+    $('#txtEditBosNumber').val(rowData.BOS_Number);
+    $('#txtEditTorqueMP').val(rowData.Mch_Pin_Precet_Reading);
+    $('#txtEditMchLecture').val(rowData.Mch_Torque_Value);
+    $('#txtEditPallet_Number').val(rowData.Pallet_Number);
+    $('#txtEditTruck_Number').val(rowData.Truck_Number);
 });
 //Click boton de eliminar
 $(document).on('click', '.delete-btn', function () {
@@ -683,6 +687,21 @@ $('#cancelButton').on('click', function () {
     let modal = bootstrap.Modal.getInstance(modalEl);
     modal.hide();
 });
+$('#confirmEdit').on('click', function () {
+    const $btn = $(this);
+    $btn.prop('disabled', true);
+
+    let NippleID = $('#txtEditNippleID').val();
+    let BosNumber = $('#txtEditBosNumber').val();
+    let TorqueMP = $('#txtEditTorqueMP').val();
+    let MchLecture = $('#txtEditMchLecture').val();
+    let PalletNumber = $('#txtEditPallet_Number').val();
+    let TruckNumber = $('#txtEditTruck_Number').val();
+
+    editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, TruckNumber);
+
+    $btn.prop('disabled', false);
+});
 function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
     $.ajax({
         url: '/Home/SendPrintElectrode',
@@ -759,14 +778,14 @@ function printPallet(Pallet_Number, Order_Pallet_Lang, callback) {
         }
     });
 }
-//Clic boton aceptar
+//Clic boton aceptar contraseña de sup
 $('#confirmPwdSup').on('click', function () {
 
     let Order_ID = $('#orderSelect').val();
-    let NippleID = $('#txtNippleID').val();
-    let BosNumber = $('#txtBosNumber').val();
-    let TorqueMP = $('#txtTorqueMP').val();
-    let MchLecture = $('#txtMchLecture').val();
+    let NippleID = $('#txtEditNippleID').val() || $('#txtNippleID').val();
+    let BosNumber = $('#txtEditBosNumber').val() || $('#txtBosNumber').val();
+    let TorqueMP = $('#txtEditTorqueMP').val() || $('#txtTorqueMP').val();
+    let MchLecture = $('#txtEditMchLecture').val() || $('#txtMchLecture').val();
     let Measure = $('#lblMeasure').text();
     let PasswordSup = $('#txtPwdSup').val();
 
@@ -803,7 +822,7 @@ $('#confirmPwdSup').on('click', function () {
                 showToast(data.Message, "success");
                 cleanTextBox();
             } else {
-                showToast(data.Message, "error");
+                showToast(data.Message, "warning");
             }
         },
         error: function (xhr, status, error) {
@@ -831,9 +850,21 @@ $('#confirmPwdSup').on('click', function () {
 
     $('#txtPwdSup').val('');
 });
+//Clic boton de cancelar contraseña de sup
+$('#cancelBtnPwdSup').on('click', function () {
+    $('#txtPwdSup').val('');
+})
 function cleanTextBox() {
     $('#txtNippleID').val('');
     $('#txtBosNumber').val('');
     $('#txtTorqueMP').val('');
     $('#txtMchLecture').val('');
+}
+function cleanTextBoxEdit() {
+    $('#txtEditNippleID').val('');
+    $('#txtEditBosNumber').val('');
+    $('#txtEditTorqueMP').val('');
+    $('#txtEditMchLecture').val('');
+    $('#txtEditPallet_Number').val('');
+    $('#txtEditTruck_Number').val('');
 }

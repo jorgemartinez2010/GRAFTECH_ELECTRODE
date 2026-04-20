@@ -90,7 +90,7 @@ namespace GRAFTECH.Services
 
             ^FO30,30
             ^A0N,30,30
-            ^FDTAMAÑO ELEC.^FS
+            ^FD{ELABEL_lblElectrodeSize}^FS
 
             ^FO450,30
             ^A0N,30,30
@@ -106,7 +106,7 @@ namespace GRAFTECH.Services
 
             ^FO30,120
             ^A0N,30,30
-            ^FDNUMERO BOS^FS
+            ^FD{ELABEL_lblBosNumber}^FS
 
             ^FO450,120
             ^A0N,45,45
@@ -114,7 +114,7 @@ namespace GRAFTECH.Services
 
             ^FO30,170
             ^A0N,30,30
-            ^FDTAMAÑO SOCKET^FS
+            ^FD{ELABEL_lblSocketSize}^FS
 
             ^FO300,170
             ^A0N,30,30
@@ -122,7 +122,7 @@ namespace GRAFTECH.Services
 
             ^FO30,210
             ^A0N,30,30
-            ^FDLONG. ELEC.^FS
+            ^FD{ELABEL_lblElectrodeLength}^FS
 
             ^FO300,210
             ^A0N,30,30
@@ -134,7 +134,7 @@ namespace GRAFTECH.Services
 
             ^FO30,250
             ^A0N,30,30
-            ^FDPESO ELEC.^FS
+            ^FD{ELABEL_lblElectrodeWeight}^FS
 
             ^FO300,250
             ^A0N,30,30
@@ -146,7 +146,7 @@ namespace GRAFTECH.Services
 
             ^FO30,290
             ^A0N,30,30
-            ^FDPESO NIPLE^FS
+            ^FD{ELABEL_lblPinWeight}^FS
 
             ^FO300,290
             ^A0N,30,30
@@ -158,7 +158,7 @@ namespace GRAFTECH.Services
 
             ^FO30,330
             ^A0N,30,30
-            ^FDPESO TOTAL^FS
+            ^FD{ELABEL_lblTotalWeight}^FS
 
             ^FO300,330
             ^A0N,30,30

@@ -1,4 +1,9 @@
-﻿using System;
+﻿using GRAFTECH.Models;
+using GRAFTECH.Models.res;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -8,16 +13,12 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Services.Description;
-using GRAFTECH.Models;
-using GRAFTECH.Models.res;
-using Newtonsoft.Json;
 
 namespace GRAFTECH.Services
 {
     public class SqlService
     {
         string connectionString = ConfigurationManager.ConnectionStrings["DbConnection"].ConnectionString;
-
         public Result<List<OrderSelect>> GetOrdersSelect()
         {
             string message = "";
@@ -323,7 +324,7 @@ namespace GRAFTECH.Services
                             {
                                 if (reader.Read())
                                 {
-                                    string PinPnLn = reader.GetString(reader.GetOrdinal("PinPN"));
+                                    string PinPnLn = reader.GetInt32(reader.GetOrdinal("PinPN")).ToString();
                                     return Result<string>.Success(PinPnLn);
                                 }
                             }
@@ -332,9 +333,10 @@ namespace GRAFTECH.Services
                 }
                 return Result<string>.Failure("No se encontraron resultados");
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
                 message = "Ocurrio un error al consultar la base de datos";
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_Precet_PinPN enviando parametro @PinId={PinId}");
             }
             catch (TimeoutException)
             {
@@ -645,7 +647,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
                 message = "Ocurrio un error al consultar la base de datos";
             }
