@@ -1,5 +1,6 @@
 ﻿using GRAFTECH.Models;
 using GRAFTECH.Models.req;
+using Serilog;
 using System;
 using System.Net.Sockets;
 using System.Text;
@@ -32,8 +33,9 @@ namespace GRAFTECH.Services
                 }
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Log.Error($"Error inesperado al enviar a imprimir: {ex.Message} \nError en metodo SendToPrint() con parametros IP={ip}, Port={port}, Data={data}");
                 return false;
             }
         }
@@ -53,9 +55,10 @@ namespace GRAFTECH.Services
 
                 return Result<bool>.Success(IsPrinted);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return Result<bool>.Failure("Ocurrió un error al intentar imprimir el pallet.");
+                Log.Error($"Error inesperado al intentar imprimir el electrodo: {ex.Message} \nError en metodo PrintElectrode() con parametros FO_Number={FO_Number}, BosNumber={BosNumber}, Language_Code={Language_Code}");
+                return Result<bool>.Failure("Ocurrió un error al intentar imprimir el electrodo.");
             }
         }
         public async Task<Result<bool>> PrintPallet(int Order_ID, int Pallet_Number, string Language_Code)
@@ -75,8 +78,9 @@ namespace GRAFTECH.Services
 
                 return Result<bool>.Success(IsPrinted);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Log.Error($"Error inesperado al intentar imprimir el pallet: {ex.Message} \nError en metodo PrintPallet() con parametros Order_ID={Order_ID}, Pallet_Number={Pallet_Number}, Language_Code={Language_Code}");
                 return Result<bool>.Failure("Ocurrió un error al intentar imprimir el pallet.");
             }
         }

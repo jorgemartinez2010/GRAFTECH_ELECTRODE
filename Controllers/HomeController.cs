@@ -2,6 +2,7 @@
 using GRAFTECH.Models.req;
 using GRAFTECH.Services;
 using Newtonsoft.Json;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -81,6 +82,14 @@ namespace GRAFTECH.Controllers
         {
             var result = _electrodeService.VerifyPwdSup(req);
             return Json(result, JsonRequestBehavior.AllowGet);
+        }
+        [HttpPost]
+        public ActionResult LogJsError(string message, string stack, string url)
+        {
+            Log.Error("JS ERROR: {Message} | URL: {Url} | Stack: {Stack}",
+                message, url, stack);
+
+            return new HttpStatusCodeResult(200);
         }
         public ActionResult ErrorHandler()
         {

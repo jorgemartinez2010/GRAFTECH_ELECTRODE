@@ -24,6 +24,15 @@ $(document).ready(function () {
 
     loadOrdersList();
 });
+
+window.onerror = function (message, source, lineno, colno, error) {
+    $.post('/Home/LogJsError', {
+        type: 'js',
+        message: message,
+        stack: error ? error.stack : '',
+        url: source
+    });
+};
 function loadOrdersList() {
     $.ajax({
         url: '/Home/GetOrdersSelect',
