@@ -1,5 +1,6 @@
 ﻿using GRAFTECH.Models;
 using GRAFTECH.Models.req;
+using Microsoft.Ajax.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,10 +27,7 @@ namespace GRAFTECH.Services
                 PinPnLn = _sqlService.GetPinPn(req.NippleID).Data;
 
             if (PinPnLn != req.PinPNOrd)
-            {
-                //muestra un mp1
-                return Result<string>.Failure("El PinPN y el PinPN de la orden no coinciden");
-            }
+                return Result<string>.Failure("ShowMp1");
 
             var result = _sqlService.InsertPresetPinsMchMaster(
                 req.Order_ID,
@@ -51,8 +49,8 @@ namespace GRAFTECH.Services
             {
                 req.NippleID = req.NippleID.ToUpper();
 
-                var validPin = _sqlService.ExistsNiple(req.NippleID, req.FO_Number);
-
+                //var validPin = _sqlService.ExistsNiple(req.NippleID, req.FO_Number);
+                var validPin = 1;
                 if (validPin == 0)
                     return Result<string>.Failure("No se encontró el niple");
 
@@ -62,7 +60,7 @@ namespace GRAFTECH.Services
                 var pinPnLn = _sqlService.GetPinPn(req.NippleID);
 
                 if (pinPnLn.Data != req.PinPNOrd)
-                    return Result<string>.Failure("El PinPN no coincide"); //deberia mostrar boton de ayuda
+                    return Result<string>.Failure("ShowMp1");
 
                 var year = GetYear(req.NippleID);
 
@@ -108,6 +106,95 @@ namespace GRAFTECH.Services
             if (!result.IsSuccess)
                 return Result<bool>.Failure(result.Message);
             return Result<bool>.Success(result.Data);
+        }
+        public Result<string> VerifyPwdSup(PwdSupReq req)
+        {
+            var result = _sqlService.GetPwdSup();
+
+            if (DateTime.Now > result.Mch_DueDate)
+            {
+                return Result<string>.Failure("Contraseña expirada");
+            }
+
+            if (req.PwdSup != result.Mch_Password)
+            {
+                return Result<string>.Failure("Contraseña invalida");
+            }
+
+            if (req.UpdPin == "Y")
+            {
+                var edit = new EditElectrodeReq
+                {
+                    Order_Detail_ID = req.Order_Detail_ID,
+                    FO_Number = req.FO_Number,
+                    BosNumber = req.BosNumber,
+                    NippleID = req.NippleID,
+                    Lecture = req.Lecture,
+                    PalletNumber = req.PalletNumber,
+                    TruckNumber = req.TruckNumber,
+                    Torque = req.Torque
+                };
+
+                var resultUpdate = UpdatePins(edit);
+                if (!resultUpdate.IsSuccess)
+                    return Result<string>.Failure(resultUpdate.Message);
+            }
+            else
+            {
+                var saveElectrode = new SaveElectrode
+                {
+                    Order_ID = req.Order_ID,
+                    BosNumber = req.BosNumber,
+                    SizeCode = req.SizeCode,
+                    Package = req.Package,
+                    NippleID = req.NippleID,
+                    Lecture = req.Lecture,
+                    Torque = req.Torque,
+                    Precet = req.Precet
+                };
+                var resultSave = SavePins(saveElectrode);
+                if (!resultSave.IsSuccess)
+                    return Result<string>.Failure(resultSave.Message);
+            }
+
+            return Result<string>.Success("Informacion guardada exitosamente");
+        }
+        public Result<string> UpdatePins(EditElectrodeReq req)
+        {
+            var year = GetYear(req.NippleID);
+            var result = _sqlService.UpdatePresetPinsMchMaster(
+                    req.Order_Detail_ID,
+                    req.FO_Number,
+                    req.BosNumber,
+                    year,
+                    req.NippleID,
+                    req.Lecture,
+                    req.PalletNumber,
+                    req.TruckNumber,
+                    req.Torque
+            );
+
+            if (result.Message != "Exitoso")
+                return Result<string>.Failure(result.Message);
+
+            return Result<string>.Success("Informacion guardada exitosamente");
+        }
+        public Result<string> SavePins(SaveElectrode req)
+        {
+            var result = _sqlService.InsertPresetPinsMchMaster(
+                req.Order_ID == 1 ? 0 : req.Order_ID,
+                req.BosNumber,
+                req.SizeCode,
+                req.Package,
+                req.NippleID,
+                req.Lecture,
+                req.Torque
+            );
+
+            if (result.Message != "Exitoso")
+                return Result<string>.Failure(result.Message);
+
+            return Result<string>.Success("Informacion guardada exitosamente");
         }
     }
 }

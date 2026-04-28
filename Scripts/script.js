@@ -1,43 +1,77 @@
 ﻿
 let PinPNOrd = ""; // PIN_PN_1_MONTERREY
 let lblPrecetOrd = ""; // Precet
-let lblUpdPin = "";
-let lblNiple = "";
-let lblFo = "";
-let lblLect = "";
-let lblTor = "";
-let lblord = "";
-let lblOrdDet = "";
-let lblbos = "";
-let lblpallet = "";
-let lbltruck = "";
+let lblUpdPin = ""; //Precet
+let lblNiple = ""; //Niple
+let lblFo = ""; //FO Number
+let lblLect = ""; //Lecture
+let lblTor = ""; //Torque
+let lblord = ""; //Order
+let lblOrdDet = ""; //Order Detail
+let lblbos = ""; //BOS Number
+let lblpallet = ""; //Pallet Number
+let lbltruck = ""; //Truck Number
 let PackageDunnage = ""; // Package_Dunnage_ID
-let isEditElectrode = false; // Package_Dunnage_ID
+let isEditElectrode = false; // Flag para saber si se esta editando o guardando un nuevo electrodo
 let idToDelete = null; //Id a eliminar
 let intervalId = null; //Intervalo de timer
 
 $(document).ready(function () {
+
+    $("#btnSave").prop('disabled', true);
+    $("#btnReorderPallets").prop('disabled', true);
+    $("#btnVerifyElectrodes").prop('disabled', true);
+
     loadOrdersList();
 });
+
+window.onerror = function (message, source, lineno, colno, error) {
+    $.post('/Home/LogJsError', {
+        type: 'js',
+        message: message,
+        stack: error ? error.stack : '',
+        url: source
+    });
+};
 function loadOrdersList() {
     $.ajax({
         url: '/Home/GetOrdersSelect',
         type: 'GET',
         dataType: 'json',
         success: function (data) {
+            if (data.IsSuccess) {
+                $.each(data.Data, function (i, item) {
+                    $("#orderSelect").append('<option value="' + item.Order_ID + '">' + item.Order_Number + '</option>');
+                });
+                $("#orderSelect").select2({
+                    placeholder: {
+                        id: '', // the value of the option
+                        text: 'Selecciona una opción'
+                    },
+                    allowClear: true
+                });
 
-            $.each(data.Data, function (i, item) {
-                $("#orderSelect").append('<option value="' + item.Order_ID + '">' + item.Order_Number + '</option>');
-            });
-            $("#orderSelect").select2({
-                placeholder: {
-                    id: '', // the value of the option
-                    text: 'Selecciona una opción'
-                },
-                allowClear: true
-            });
+                $("#orderSelect").val('').trigger('change');
+            } else {
+                showToast(data.Message, "error");
+            }
+        },
+        error: function (xhr, status, error) {
 
-            $("#orderSelect").val('').trigger('change');
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -54,8 +88,22 @@ function reorderPallets() {
                 $('#OrderDetailsTable').DataTable().ajax.reload();
             }
         },
-        error: function () {
-            console.log("Ocurrio un error al reordenar los pallets ");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -71,7 +119,7 @@ function validateOrderDeliveryStatus(Ship_Flag) {
         $(".print-electrode-btn").prop('disabled', false);
         $(".print-pallet-btn").prop('disabled', false);
 
-        //$("#btnSave").prop('disabled', true);
+        $("#btnSave").prop('disabled', false);
         $("#btnReorderPallets").prop('disabled', false);
         $("#btnVerifyElectrodes").prop('disabled', false);
     }
@@ -93,12 +141,26 @@ function verifyElectrodes() {
                 showToast(data.Message, "error");
             }
         },
-        error: function () {
-            showToast("Ocurrio un error al verificar los electrodos", "error");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
-function saveElectrode() {
+function clickBtnSave() {
     let Order_ID = $('#orderSelect').val();
     let NippleID = $('#txtNippleID').val();
     let BosNumber = $('#txtBosNumber').val();
@@ -123,80 +185,15 @@ function saveElectrode() {
     }
 
     if (isEditElectrode === false) {
-        $.ajax({
-            url: '/Home/SaveElectrode',
-            type: 'GET',
-            dataType: "json",
-            data: {
-                Order_ID: Order_ID,
-                BosNumber: BosNumber,
-                SizeCode: Measure,
-                Package: PackageDunnage,
-                NippleID: NippleID,
-                Torque: TorqueMP,
-                Lecture: MchLecture,
-                FO_Number: isEditElectrode,
-                Precet: lblPrecetOrd
-            },
-            success: function (data) {
-                if (data.IsSuccess) {
-                    //limpia textbox
-                    $('#txtNippleID').val('');
-                    $('#txtBosNumber').val('');
-                    $('#txtTorqueMP').val('');
-                    $('#txtMchLecture').val('');
-
-                    $('#OrderDetailsTable').DataTable().ajax.reload();
-
-                    showToast("Electrodo guardado correctamente");
-
-                } else {
-                    showToast(data, "error");
-                }
-            },
-            error: function () {
-                console.log("error ");
-            }
-        });
+        saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLecture);
     } else {
-        $.ajax({
-            url: '/Home/EditElectrode',
-            type: 'GET',
-            dataType: "json",
-            data: {
-                Order_Detail_Id: lblOrdDet,
-                NippleID: NippleID,
-                BosNumber: BosNumber,
-                Torque: TorqueMP,
-                Lecture: MchLecture,
-                FO_Number: lblFo,
-                PalletNumber: lblpallet,
-                TruckNumber: lbltruck,
-                PinPNOrd: PinPNOrd
-            },
-            success: function (data) {
-                if (data.IsSuccess) {
-                    //limpia textbox
-                    $('#txtNippleID').val('');
-                    $('#txtBosNumber').val('');
-                    $('#txtTorqueMP').val('');
-                    $('#txtMchLecture').val('');
-
-                    isEditElectrode = false;
-
-                    loadDataTable();
-                    showToast(data.Message);
-
-                } else {
-                    showToast(data.Message, "warning");
-                }
-            },
-            error: function () {
-                console.log("error ");
-            }
-        });
+        //editElectrode(NippleID, BosNumber, TorqueMP, MchLecture);
     }
-
+}
+function modalSupport() {
+    let modalDelete = document.getElementById('Mp1');
+    let modal = new bootstrap.Modal(modalDelete);
+    modal.show();
 }
 function loadDataTable(callback) {
     let idorder = $('#orderSelect').val();
@@ -242,13 +239,21 @@ function loadDataTable(callback) {
                 toggleTimer(true);
                 callback(true);
             },
-            //success: function () {
-            //},
             error: function (xhr, status, error) {
-                console.log("STATUS:", status);
-                console.log("ERROR:", error);
-                console.log("RESPONSE TEXT:", xhr.responseText);
-                console.log("RESPONSE JSON:", xhr.responseJSON);
+
+                let message = "Ocurrió un error inesperado";
+
+                if (xhr.status === 0) {
+                    message = "No hay conexión con el servidor";
+                }
+                else if (xhr.status === 500) {
+                    message = "Error interno del servidor";
+                }
+                else if (status === "timeout") {
+                    message = "La solicitud tardó demasiado";
+                }
+
+                showToast(message, "error");
                 callback(false);
             }
         },
@@ -315,6 +320,121 @@ function loadDataTable(callback) {
     });
 
 }
+function saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLecture) {
+    $.ajax({
+        url: '/Home/SaveElectrode',
+        type: 'GET',
+        dataType: "json",
+        data: {
+            Order_ID: Order_ID,
+            BosNumber: BosNumber,
+            SizeCode: Measure,
+            Package: PackageDunnage,
+            NippleID: NippleID,
+            Torque: TorqueMP,
+            Lecture: MchLecture,
+            FO_Number: isEditElectrode,
+            Precet: lblPrecetOrd,
+            PinPNOrd: PinPNOrd
+        },
+        beforeSend: function () {
+            lblUpdPin = "N";
+        },
+        success: function (data) {
+            if (data.IsSuccess) {
+                //limpia textbox
+                cleanTextBox();
+
+                $('#OrderDetailsTable').DataTable().ajax.reload();
+
+                showToast("Electrodo guardado correctamente");
+
+            } else {
+                if (data.Message === "ShowMp1") {
+                    modalSupport();
+                    return;
+                }
+                showToast(data.Message, "error");
+            }
+        },
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
+        }
+    });
+}
+function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, TruckNumber) {
+    $.ajax({
+        url: '/Home/EditElectrode',
+        type: 'GET',
+        dataType: "json",
+        data: {
+            Order_Detail_Id: lblOrdDet,
+            NippleID: NippleID,
+            BosNumber: BosNumber,
+            Torque: TorqueMP,
+            Lecture: MchLecture,
+            FO_Number: lblFo,
+            PalletNumber: PalletNumber,
+            TruckNumber: TruckNumber,
+            PinPNOrd: PinPNOrd
+        },
+        beforeSend: function () {
+            lblUpdPin = "Y";
+        },
+        success: function (data) {
+            if (data.IsSuccess) {
+                //limpia textbox
+                cleanTextBoxEdit();
+
+                $('#OrderDetailsTable').DataTable().ajax.reload();
+                showToast(data.Message);
+
+            } else {
+                if (data.Message === "ShowMp1") {
+                    // Cerrar modal
+                    let modalEdit = document.getElementById('ModalEditElectrode');
+                    let modal = bootstrap.Modal.getInstance(modalEdit);
+                    modal.hide();
+
+                    modalSupport();
+                    return;
+                }
+                showToast(data.Message, "error");
+            }
+        },
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
+        }
+    });
+}
 function deleteElectrode(Order_Detail_Id) {
     $.ajax({
         url: '/Home/SendToDeleteOrderDetail',
@@ -324,15 +444,29 @@ function deleteElectrode(Order_Detail_Id) {
             Order_Detail_ID: Order_Detail_Id
         },
         success: function (data) {
-            if (data === "Exitoso") {
+            if (data.IsSuccess) {
                 $('#OrderDetailsTable').DataTable().ajax.reload();
 
             } else {
-                showToast(data, "error");
+                showToast(data.Message, "error");
             }
         },
-        error: function () {
-            console.log("error ");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
 }
@@ -341,7 +475,6 @@ function toggleTimer(start) {
         // Si ya existe, no crear otro
         if (intervalId !== null) return;
         intervalId = setInterval(() => {
-            console.log("Ejecutando cada 30s...");
             $('#OrderDetailsTable').DataTable().ajax.reload();
         }, 30000);
     } else {
@@ -370,11 +503,13 @@ $('#orderSelect').on('change', function () {
                 $('#txtBosNumber').val('');
                 $('#txtTorqueMP').val('');
                 $('#txtMchLecture').val('');
-
-                isEditElectrode = false;
             },
             success: function (data) {
                 if (data.IsSuccess) {
+                    $("#btnSave").prop('disabled', false);
+                    $("#btnReorderPallets").prop('disabled', false);
+                    $("#btnVerifyElectrodes").prop('disabled', false);
+
                     let OrderData = data.Data;
                     $('#lblMeasure').text(OrderData.Measure);
                     $('#lblSocket').text(OrderData.Socket);
@@ -406,35 +541,49 @@ $('#orderSelect').on('change', function () {
                     } else {
                         $("#btnSave").prop('disabled', false);
                     }
+                } else {
+                    showToast(data.Message, "error");
                 }
             },
             error: function (xhr, status, error) {
-                console.log("Error status:", status);
-                console.log("Error message:", error);
-                console.log("Response:", xhr.responseText);
-                showToast(xhr.responseText || error || "Unknown error");
+
+                let message = "Ocurrió un error inesperado";
+
+                if (xhr.status === 0) {
+                    message = "No hay conexión con el servidor";
+                }
+                else if (xhr.status === 500) {
+                    message = "Error interno del servidor";
+                }
+                else if (status === "timeout") {
+                    message = "La solicitud tardó demasiado";
+                }
+
+                showToast(message, "error");
+                callback(false);
             }
         });
-
-        //loadDataTable();
     }
 });
 //Click boton de editar
 $(document).on('click', '.edit-btn', function () {
-
     let table = $('#OrderDetailsTable').DataTable();
     let rowData = table.row($(this).closest('tr')).data();
 
-    $('#txtNippleID').val(rowData.Mch_Pin_Number);
-    $('#txtBosNumber').val(rowData.BOS_Number);
-    $('#txtTorqueMP').val(rowData.Mch_Pin_Precet_Reading);
-    $('#txtMchLecture').val(rowData.Mch_Torque_Value);
-    isEditElectrode = true;
-
     lblOrdDet = rowData.Order_Detail_Id;
     lblFo = rowData.FO_Number;
-    lblpallet = rowData.PalletNumber;
-    lbltruck = rowData.TruckNumber;
+
+    let modalEdit = document.getElementById('ModalEditElectrode');
+
+    let modal = new bootstrap.Modal(modalEdit);
+    modal.show();
+
+    $('#txtEditNippleID').val(rowData.Mch_Pin_Number);
+    $('#txtEditBosNumber').val(rowData.BOS_Number);
+    $('#txtEditTorqueMP').val(rowData.Mch_Pin_Precet_Reading);
+    $('#txtEditMchLecture').val(rowData.Mch_Torque_Value);
+    $('#txtEditPallet_Number').val(rowData.Pallet_Number);
+    $('#txtEditTruck_Number').val(rowData.Truck_Number);
 });
 //Click boton de eliminar
 $(document).on('click', '.delete-btn', function () {
@@ -461,7 +610,7 @@ $(document).on('click', '.delete-btn', function () {
 });
 //Print Pallet
 $(document).on('click', '.print-pallet-btn', function () {
-
+    toggleTimer(false);
     let $btn = $(this);
 
     // Evitar doble click
@@ -480,7 +629,7 @@ $(document).on('click', '.print-pallet-btn', function () {
         rowData.Pallet_Number,
         Order_Pallet_Lang,
         function (success) {
-
+            toggleTimer(true);
             $btn.find('.spinner-border').addClass('d-none');
             $btn.find('i').removeClass('d-none');
             $btn.prop('disabled', false);
@@ -493,7 +642,7 @@ $(document).on('click', '.print-pallet-btn', function () {
 });
 //Print Electrode
 $(document).on('click', '.print-electrode-btn', function () {
-
+    toggleTimer(false);
     let $btn = $(this);
 
     // Evitar doble click
@@ -511,6 +660,7 @@ $(document).on('click', '.print-electrode-btn', function () {
         rowData.BOS_Number,
         rowData.Language_Code,
         function (success) {
+            toggleTimer(true);
 
             $btn.find('.spinner-border').addClass('d-none');
             $btn.find('i').removeClass('d-none');
@@ -546,6 +696,21 @@ $('#cancelButton').on('click', function () {
     let modal = bootstrap.Modal.getInstance(modalEl);
     modal.hide();
 });
+$('#confirmEdit').on('click', function () {
+    const $btn = $(this);
+    $btn.prop('disabled', true);
+
+    let NippleID = $('#txtEditNippleID').val();
+    let BosNumber = $('#txtEditBosNumber').val();
+    let TorqueMP = $('#txtEditTorqueMP').val();
+    let MchLecture = $('#txtEditMchLecture').val();
+    let PalletNumber = $('#txtEditPallet_Number').val();
+    let TruckNumber = $('#txtEditTruck_Number').val();
+
+    editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, TruckNumber);
+
+    $btn.prop('disabled', false);
+});
 function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
     $.ajax({
         url: '/Home/SendPrintElectrode',
@@ -564,13 +729,26 @@ function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
                 showToast(data.Message, "error");
             }
         },
-        error: function () {
-            console.log("error ");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
             callback(false);
         }
     });
 }
-function printPallet(Pallet_Number, Order_Pallet_Lang) {
+function printPallet(Pallet_Number, Order_Pallet_Lang, callback) {
     let Order_ID = $('#orderSelect').val();
 
     $.ajax({
@@ -585,12 +763,117 @@ function printPallet(Pallet_Number, Order_Pallet_Lang) {
         success: function (data) {
             if (data.IsSuccess) {
                 showToast("Se imprimio etiqueta");
+                callback(true);
             } else {
                 showToast(data.Message, "error");
             }
         },
-        error: function () {
-            showToast(data.Message, "error");
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            showToast(message, "error");
+            callback(false);
         }
     });
+}
+//Clic boton aceptar contraseña de sup
+$('#confirmPwdSup').on('click', function () {
+
+    let Order_ID = $('#orderSelect').val();
+    let NippleID = $('#txtEditNippleID').val() || $('#txtNippleID').val();
+    let BosNumber = $('#txtEditBosNumber').val() || $('#txtBosNumber').val();
+    let TorqueMP = $('#txtEditTorqueMP').val() || $('#txtTorqueMP').val();
+    let MchLecture = $('#txtEditMchLecture').val() || $('#txtMchLecture').val();
+    let Measure = $('#lblMeasure').text();
+    let PasswordSup = $('#txtPwdSup').val();
+
+    $.ajax({
+        url: '/Home/VerifyPwdSup',
+        type: 'POST',
+        dataType: "json",
+        data: {
+            PwdSup: PasswordSup,
+            UpdPin: lblUpdPin,
+            BosNumber: BosNumber,
+            NippleID: NippleID,
+            Lecture: MchLecture,
+            Torque: TorqueMP,
+            Order_ID: Order_ID,
+            SizeCode: Measure,
+            Package: PackageDunnage,
+            Precet: lblPrecetOrd,
+            Order_Detail_ID: lblOrdDet,
+            FO_Number: lblFo,
+            PalletNumber: lblpallet,
+            TruckNumber: lbltruck
+        },
+        success: function (data) {
+            // Cerrar modal
+            if (data.IsSuccess) {
+                // Cerrar modal
+                let modalEl = document.getElementById('Mp1');
+                let modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+                isEditElectrode = false;
+                $('#OrderDetailsTable').DataTable().ajax.reload();
+
+                showToast(data.Message, "success");
+                cleanTextBox();
+            } else {
+                showToast(data.Message, "warning");
+            }
+        },
+        error: function (xhr, status, error) {
+
+            let message = "Ocurrió un error inesperado";
+
+            if (xhr.status === 0) {
+                message = "No hay conexión con el servidor";
+            }
+            else if (xhr.status === 500) {
+                message = "Error interno del servidor";
+            }
+            else if (status === "timeout") {
+                message = "La solicitud tardó demasiado";
+            }
+
+            let modalEl = document.getElementById('Mp1');
+            let modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+
+            showToast(message, "error");
+            callback(false);
+        }
+    });
+
+    $('#txtPwdSup').val('');
+});
+//Clic boton de cancelar contraseña de sup
+$('#cancelBtnPwdSup').on('click', function () {
+    $('#txtPwdSup').val('');
+})
+function cleanTextBox() {
+    $('#txtNippleID').val('');
+    $('#txtBosNumber').val('');
+    $('#txtTorqueMP').val('');
+    $('#txtMchLecture').val('');
+}
+function cleanTextBoxEdit() {
+    $('#txtEditNippleID').val('');
+    $('#txtEditBosNumber').val('');
+    $('#txtEditTorqueMP').val('');
+    $('#txtEditMchLecture').val('');
+    $('#txtEditPallet_Number').val('');
+    $('#txtEditTruck_Number').val('');
 }
