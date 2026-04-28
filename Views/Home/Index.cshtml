@@ -98,7 +98,7 @@
             <div class="col-12 d-flex flex-wrap justify-content-end gap-2">
                 <button id="btnVerifyElectrodes" onclick="verifyElectrodes()" class="col-sm-12 col-md-6 col-lg-2 mb-3 btn btn-primary fw-bold">Validar Electrodos</button>
                 <button id="btnReorderPallets" onclick="reorderPallets()" class="col-sm-12 col-md-6 col-lg-2 mb-3 btn btn-secondary fw-bold">Reordenar Paletas</button>
-                <button id="btnSave" onclick="saveElectrode()" class="col-sm-12 col-md-6 col-lg-1 mb-3 btn btn-success fw-bold px-1">Guardar</button>
+                <button id="btnSave" onclick="clickBtnSave()" class="col-sm-12 col-md-6 col-lg-1 mb-3 btn btn-success fw-bold px-1">Guardar</button>
             </div>
         </div>
 
@@ -142,7 +142,6 @@
 
                 <div class="modal-header bg-danger">
                     <h5 class="modal-title text-white" id="staticBackdropLabel"><i class="bi bi-exclamation-circle-fill"></i> Confirmar eliminación</h5>
-                    <button type="button" class="btn" data-bs-dismiss="modal"><i class="bi bi-x-lg text-white"></i></button>
                 </div>
 
                 <div class="modal-body">
@@ -154,6 +153,72 @@
                     <button type="button" class="btn btn-danger" id="confirmDelete">Eliminar</button>
                 </div>
 
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="Mp1" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-warning bg-gradient">
+                    <h5 class="modal-title" id="staticBackdropLabel">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        Niple no corresponde al número de parte de la orden
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <h6 class="card-subtitle fw-bold">Capture contraseña para aceptar niple</h6>
+                    <div class="row mt-3">
+                        <label class="col-4 col-form-label">Contraseña:</label>
+                        <div class="col-8 align-content-center">
+                        <input id="txtPwdSup" class="form-control" type="password" placeholder="Contraseña" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark me-2" id="cancelBtnPwdSup" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning" id="confirmPwdSup">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ModalEditElectrode" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">
+                        Editar electrode
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-2">
+                        <label class="col-4 col-form-label">Niple ID:</label>
+                        <div class="col-8 align-content-center"><input id="txtEditNippleID" class="form-control" type="text" placeholder="Niple ID" /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-4 col-form-label">Bos Number:</label>
+                        <div class="col-8 align-content-center"><input id="txtEditBosNumber" class="form-control" type="text" placeholder="Bos Number" /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-4 col-form-label">Torque:</label>
+                        <div class="col-8 align-content-center"><input id="txtEditTorqueMP" class="form-control" type="text" placeholder="Torque" /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-4 col-form-label">Lectura:</label>
+                        <div class="col-8 align-content-center"><input id="txtEditMchLecture" class="form-control" type="text" placeholder="Lectura" min="88" max="152" /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-4 col-form-label">Num Paleta:</label>
+                        <div class="col-8 align-content-center"><input id="txtEditPallet_Number" class="form-control" type="text" placeholder="Numero paleta" min="88" max="152" /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-4 col-form-label">Num Camion:</label>
+                        <div class="col-8 align-content-center"><input id="txtEditTruck_Number" class="form-control" type="text" placeholder="Numero camion" min="88" max="152" /></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="cancelButton" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmEdit">Aceptar</button>
+                </div>
             </div>
         </div>
     </div>

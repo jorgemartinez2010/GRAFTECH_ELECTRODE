@@ -1,4 +1,9 @@
-﻿using System;
+﻿using GRAFTECH.Models;
+using GRAFTECH.Models.res;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -8,15 +13,12 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Services.Description;
-using GRAFTECH.Models;
-using Newtonsoft.Json;
 
 namespace GRAFTECH.Services
 {
     public class SqlService
     {
         string connectionString = ConfigurationManager.ConnectionStrings["DbConnection"].ConnectionString;
-
         public Result<List<OrderSelect>> GetOrdersSelect()
         {
             string message = "";
@@ -53,24 +55,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_Order_Preset_List");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException te)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {te.Message} \nError en stored procedure: sps_Order_Preset_List");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
-            catch (InvalidCastException ex)
+            catch (InvalidCastException ix)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ix.Message} \nError en stored procedure: sps_Order_Preset_List");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ioex)
             {
+                Log.Error($"Error de operación al ejecutar la consulta: {ioex.Message} \nError en stored procedure: sps_Order_Preset_List");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar metodo GetOrdersSelect(): {ex.Message}");
                 message = ex.Message;
             }
 
@@ -105,9 +112,9 @@ namespace GRAFTECH.Services
                                         Socket = reader.GetString(reader.GetOrdinal("Socket_Description")),
                                         MeasurementSystemCode = reader.GetString(reader.GetOrdinal("Measurement_System_Code")),
                                         PiecesPerTruck = reader.GetInt32(reader.GetOrdinal("Electrode_Per_Truck")),
-                                        PiecesPerPallet = reader.GetByte(reader.GetOrdinal("Pieces_Per_Pallet")),
+                                        PiecesPerPallet = reader.IsDBNull(reader.GetOrdinal("Pieces_Per_Pallet")) ? 0 : reader.GetByte(reader.GetOrdinal("Pieces_Per_Pallet")),
                                         Language_Code = reader.GetString(reader.GetOrdinal("Language_Code")),
-                                        Package_Dunnage_ID = reader.GetInt32(reader.GetOrdinal("Package_Dunnage_ID")),
+                                        Package_Dunnage_ID = reader.IsDBNull(reader.GetOrdinal("Package_Dunnage_ID")) ? 0 : reader.GetInt32(reader.GetOrdinal("Package_Dunnage_ID")),
                                         Ship_Flag = reader.GetByte(reader.GetOrdinal("Ship_Flag")),
                                         PIN_PN_1_MONTERREY = reader.GetString(reader.GetOrdinal("PIN_PN_1_MONTERREY")),
                                         Precet = reader.GetString(reader.GetOrdinal("Precet"))
@@ -119,24 +126,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_Order_Preset_EL con parametro: {Order_ID}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Preset_EL con parametro: {Order_ID}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
-            catch (InvalidCastException)
+            catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Preset_EL con parametro: {Order_ID}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Preset_EL con parametro: {Order_ID}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en GetOrderDetails()");
                 message = ex.Message;
             }
 
@@ -189,24 +201,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spr_Detail_Preset_EL con parametro: {Order_ID}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Detail_Preset_EL con parametro: {Order_ID}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Detail_Preset_EL con parametro: {Order_ID}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Detail_Preset_EL con parametro: {Order_ID}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetElectrodeDetail()");
                 message = ex.Message;
             }
 
@@ -225,7 +242,7 @@ namespace GRAFTECH.Services
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.CommandTimeout = 20;
-                        cmd.Parameters.Add(new SqlParameter("@ID", Order_ID));
+                        cmd.Parameters.Add(new SqlParameter("@Order_ID", Order_ID));
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
@@ -235,24 +252,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spa_Verify_Electrodes con parametro: {Order_ID}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spa_Verify_Electrodes con parametro: {Order_ID}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spa_Verify_Electrodes con parametro: {Order_ID}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spa_Verify_Electrodes con parametro: {Order_ID}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo VerifyElectrodes()");
                 message = ex.Message;
             }
 
@@ -278,24 +300,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spu_Recalculate_Order_Detail_Pallets con parametro: {Order_ID}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Recalculate_Order_Detail_Pallets con parametro: {Order_ID}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Recalculate_Order_Detail_Pallets con parametro: {Order_ID}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Recalculate_Order_Detail_Pallets con parametro: {Order_ID}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo RecalculatePallets()");
                 message = ex.Message;
             }
 
@@ -322,33 +349,39 @@ namespace GRAFTECH.Services
                             {
                                 if (reader.Read())
                                 {
-                                    string PinPnLn = reader.GetString(reader.GetOrdinal("PinPN"));
+                                    string PinPnLn = reader.GetString(reader.GetOrdinal("PinPN")).ToString();
                                     return Result<string>.Success(PinPnLn);
                                 }
                             }
                         }
                     }
                 }
+                return Result<string>.Failure("No se encontraron resultados");
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
                 message = "Ocurrio un error al consultar la base de datos";
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_Precet_PinPN enviando parametro @PinId={PinId}");
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
                 message = "La consulta tardó demasiado en ejecutarse.";
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Precet_PinPN enviando parametro @PinId={PinId}");
             }
             catch (InvalidCastException ex)
             {
                 message = "Error al convertir los datos de la base.";
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Precet_PinPN enviando parametro @PinId={PinId}");
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
                 message = "Operación inválida al ejecutar la consulta.";
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Precet_PinPN enviando parametro @PinId={PinId}");
             }
             catch (Exception ex)
             {
                 message = ex.Message;
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetPinPn()");
             }
 
             return Result<string>.Failure(message);
@@ -390,24 +423,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
                 message = "Ocurrio un error al consultar la base de datos";
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spe_Niple_EL enviando parametros @Pin_Year={actualYear}, @PinLbl={NipleId}, @FO_Number={FO_Number}");
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spe_Niple_EL enviando parametros @Pin_Year={actualYear}, @PinLbl={NipleId}, @FO_Number={FO_Number}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spe_Niple_EL enviando parametros @Pin_Year={actualYear}, @PinLbl={NipleId}, @FO_Number={FO_Number}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spe_Niple_EL enviando parametros @Pin_Year={actualYear}, @PinLbl={NipleId}, @FO_Number={FO_Number}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo ExistsNiple()");
                 message = ex.Message;
             }
 
@@ -439,24 +477,31 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                /*System.Data.SqlClient.SqlException: 'El nombre de columna 'Sizecode' no es válido.
+El nombre de columna 'IECNUMBER' no es válido.'*/
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}"); 
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo InsertPresetPinsMchMaster()");
                 message = ex.Message;
             }
 
@@ -490,24 +535,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spu_Detail_Preset_EL enviando parametros @Order_Detail_ID={OrderDetailID}, @OF_Number={FO_Number}, @BOS_Number={BosNumber}, @Pin_Year={PinYear}, @PinLbl={PinNumber}, @Pin_Reading={Lecture}, @Pallet_Number={PalletNumber}, @Truck_Number={TruckNumber}, @Pin_Torque={Torque}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Detail_Preset_EL enviando parametros @Order_Detail_ID={OrderDetailID}, @OF_Number={FO_Number}, @BOS_Number={BosNumber}, @Pin_Year={PinYear}, @PinLbl={PinNumber}, @Pin_Reading={Lecture}, @Pallet_Number={PalletNumber}, @Truck_Number={TruckNumber}, @Pin_Torque={Torque}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Detail_Preset_EL enviando parametros @Order_Detail_ID={OrderDetailID}, @OF_Number={FO_Number}, @BOS_Number={BosNumber}, @Pin_Year={PinYear}, @PinLbl={PinNumber}, @Pin_Reading={Lecture}, @Pallet_Number={PalletNumber}, @Truck_Number={TruckNumber}, @Pin_Torque={Torque}");    
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Detail_Preset_EL enviando parametros @Order_Detail_ID={OrderDetailID}, @OF_Number={FO_Number}, @BOS_Number={BosNumber}, @Pin_Year={PinYear}, @PinLbl={PinNumber}, @Pin_Reading={Lecture}, @Pallet_Number={PalletNumber}, @Truck_Number={TruckNumber}, @Pin_Torque={Torque}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo UpdatePresetPinsMchMaster()");
                 message = ex.Message;
             }
 
@@ -559,24 +609,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetDataToPrintElectrode()");
                 message = ex.Message;
             }
 
@@ -641,24 +696,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetDataToPrintPallet()");
                 message = ex.Message;
             }
 
@@ -693,24 +753,29 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en consulta: SELECT IP FROM Printers WHERE Label = {Label}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en consulta: SELECT IP FROM Printers WHERE Label = {Label}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en consulta: SELECT IP FROM Printers WHERE Label = {Label}");
                 message = "Error al convertir los datos de la base.";
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en consulta: SELECT IP FROM Printers WHERE Label = {Label}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetIpToPrint()");
                 message = ex.Message;
             }
 
@@ -736,28 +801,93 @@ namespace GRAFTECH.Services
                     }
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spd_Order_Detail enviando parametros @Order_Detail_ID={Order_Detail_ID}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spd_Order_Detail enviando parametros @Order_Detail_ID={Order_Detail_ID}");
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spd_Order_Detail enviando parametros @Order_Detail_ID={Order_Detail_ID}");
                 message = "Error al convertir los datos de la base.";
             }
             catch (InvalidOperationException)
             {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {message} \nError en stored procedure: spd_Order_Detail enviando parametros @Order_Detail_ID={Order_Detail_ID}");
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo DeleteOrderDetail()");
                 message = ex.Message;
             }
 
             return Result<bool>.Failure(message);
+        }
+        public PasswordSupervisorRes GetPwdSup()
+        {
+            string message = "";
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("sps_MchPwdInspec", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 20;
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                if (reader.Read())
+                                {
+                                    PasswordSupervisorRes password = new PasswordSupervisorRes()
+                                    {
+                                        Mch_Password = reader.GetString(reader.GetOrdinal("Mch_Password")),
+                                        Mch_DueDate = reader.GetDateTime(reader.GetOrdinal("Mch_DueDate"))
+                                    };
+                                    return password;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_MchPwdInspec");
+                message = "Ocurrio un error al consultar la base de datos";
+            }
+            catch (TimeoutException ex)
+            {
+                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_MchPwdInspec");
+                message = "La consulta tardó demasiado en ejecutarse.";
+            }
+            catch (InvalidCastException ex)
+            {
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_MchPwdInspec");
+                message = "Error al convertir los datos de la base.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_MchPwdInspec");
+                message = "Operación inválida al ejecutar la consulta.";
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetPwdSup()");
+                message = ex.Message;
+            }
+
+            return new PasswordSupervisorRes();
         }
     }
 }

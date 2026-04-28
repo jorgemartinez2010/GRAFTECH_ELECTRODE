@@ -15,6 +15,9 @@ namespace GRAFTECH.Services
     {
         public List<LabelField> CreateLabelFieldsElectrode(ElectrodeLabel _label, string Language_Code)
         {
+
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo(Language_Code);
+
             return new List<LabelField>
             {
                 new LabelField(Placeholders.CodeQR, _label.CodeQR),
@@ -30,7 +33,18 @@ namespace GRAFTECH.Services
                 new LabelField(Placeholders.PIN_WEIGHT_POUNDS, _label.PIN_WEIGHT_POUNDS.ToString()),
                 new LabelField(Placeholders.NET_WEIGHT_KG, _label.NET_WEIGHT_KG.ToString()),
                 new LabelField(Placeholders.NET_WEIGHT_POUNDS, _label.NET_WEIGHT_POUNDS.ToString()),
-                new LabelField(Placeholders.CodeBr, _label.CodeBr)
+                new LabelField(Placeholders.CodeBr, _label.CodeBr),
+
+                new LabelField(Placeholders.LblElectrodeSize, Resources.Resx.Resource.ELABEL_lblElectrodeSize),
+                new LabelField(Placeholders.LblSckSize, Resources.Resx.Resource.ELABEL_lblSocketSize),
+                new LabelField(Placeholders.LblElectrodeLength, Resources.Resx.Resource.ELABEL_lblElectrodeLength),
+                new LabelField(Placeholders.lblElectrodeWeight, Resources.Resx.Resource.ELABEL_lblElectrodeWeight),
+                new LabelField(Placeholders.LblPinWeight, Resources.Resx.Resource.ELABEL_lblPinWeight),
+                new LabelField(Placeholders.LblTotalWeight, Resources.Resx.Resource.ELABEL_lblTotalWeight),
+                new LabelField(Placeholders.LblStatus, Resources.Resx.Resource.ELABEL_lblStatus),
+                new LabelField(Placeholders.LabelMadeIn, Resources.Resx.Resource.ELABEL_lblMadeIn),
+                new LabelField(Placeholders.LblBosNumberLbl, Resources.Resx.Resource.ELABEL_lblBosNumber)
+
             };
         }
         public List<LabelField> CreateLabelFieldsPallet(PalletLabel _label, string Language_Code)
