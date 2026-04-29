@@ -206,13 +206,13 @@ namespace GRAFTECH.Services
             ^FO200,252^A0N,35^FB180,1,0,R^FH\^FD{DIAMETER_MM} x {LENGTH_MM}^FS
             ^FT405,270^A0N,18^FH\^FD{PLABEL_lblGrade}^FS
             ^FO600,252^A0N,35^FB180,1,0,R^FH\^FD{GRADE}^FS
-            ^FT15,310^A0N,18^FH\^FD{PLABEL_lblNet} (KG)^FS
+            ^FT15,310^A0N,18^FH\^FD{PLABEL_lblNet}^FS
             ^FO220,292^A0N,35^FB160,1,0,R^FH\^FD{NET_WEIGHT}^FS
-            ^FT405,310^A0N,18^FH\^FD{PLABEL_lblNet} (LB)^FS
+            ^FT405,310^A0N,18^FH\^FD{PLABEL_lblNet}^FS
             ^FO620,292^A0N,35^FB160,1,0,R^FH\^FD{NET_WEIGHT_LB}^FS
-            ^FT15,350^A0N,18^FH\^FD{PLABEL_lblGross} (KG)^FS
+            ^FT15,350^A0N,18^FH\^FD{PLABEL_lblGross}^FS
             ^FO240,332^A0N,35^FB140,1,0,R^FH\^FD{GROSS_WEIGHT}^FS
-            ^FT405,350^A0N,18^FH\^FD{PLABEL_lblGross} (LB)^FS
+            ^FT405,350^A0N,18^FH\^FD{PLABEL_lblGross}^FS
             ^FO620,332^A0N,35^FB160,1,0,R^FH\^FD{GROSS_WEIGHT_LB}^FS
             ^FT15,390^A0N,18^FH\^FD{PLABEL_lblPieces}^FS
             ^FO200,372^A0N,35^FB180,1,0,R^FH\^FD{PIECE_COUNT}^FS
