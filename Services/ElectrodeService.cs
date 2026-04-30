@@ -26,7 +26,7 @@ namespace GRAFTECH.Services
             if (req.Precet == "Y")
                 PinPnLn = _sqlService.GetPinPn(req.NippleID).Data;
 
-            if (PinPnLn != req.PinPNOrd)
+            if (PinPnLn != req.PinPNOrd && !req.isSupervisorAuthenticated)
                 return Result<string>.Failure("ShowMp1");
 
             var result = _sqlService.InsertPresetPinsMchMaster(
@@ -59,7 +59,7 @@ namespace GRAFTECH.Services
 
                 var pinPnLn = _sqlService.GetPinPn(req.NippleID);
 
-                if (pinPnLn.Data != req.PinPNOrd)
+                if (pinPnLn.Data != req.PinPNOrd && !req.isSupervisorAuthenticated)
                     return Result<string>.Failure("ShowMp1");
 
                 var year = GetYear(req.NippleID);

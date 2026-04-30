@@ -17,8 +17,8 @@ namespace GRAFTECH.Models.req
         public decimal Torque { get; set; }
         public string NippleID { get; set; }
         public string PinPNOrd { get; set; }
-        public string FO_Number { get; set; }
         public string Precet { get; set; }
+        public bool isSupervisorAuthenticated { get; set; }
     }
 }
 //

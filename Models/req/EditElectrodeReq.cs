@@ -17,5 +17,6 @@ namespace GRAFTECH.Models.req
         public int PalletNumber { get; set; }
         public int TruckNumber { get; set; }
         public string PinPNOrd { get; set; }
+        public bool isSupervisorAuthenticated { get; set; }
     }
 }
