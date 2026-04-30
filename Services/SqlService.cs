@@ -179,19 +179,19 @@ namespace GRAFTECH.Services
                                 {
                                     ElectrodeDetail order = new ElectrodeDetail()
                                     {
-                                        Order_Detail_Id = reader.GetInt32(reader.GetOrdinal("Order_Detail_Id")),
-                                        FO_Number = reader.GetString(reader.GetOrdinal("FO_Number")),
-                                        BOS_Number = reader.GetString(reader.GetOrdinal("BOS_Number")),
-                                        Mch_Pin_Number = reader.GetString(reader.GetOrdinal("Mch_Pin_Number")),
-                                        Mch_Pin_Precet_Reading = reader.GetFloat(reader.GetOrdinal("Mch_Pin_Precet_Reading")),
-                                        Mch_Torque_Value = reader.GetFloat(reader.GetOrdinal("Mch_Torque_Value")),
-                                        Pallet_Number = reader.GetInt32(reader.GetOrdinal("Pallet_Number")),
-                                        Truck_Number = reader.GetInt32(reader.GetOrdinal("Truck_Number")),
-                                        Language_Code = reader.GetString(reader.GetOrdinal("Language_Code")),
-                                        Stencil_Id = reader.GetString(reader.GetOrdinal("Stencil_Id")),
-                                        First_Piece_In_Pallet = reader.GetString(reader.GetOrdinal("First_Piece_In_Pallet")),
-                                        ORDER_PALLET_LANG = reader.GetString(reader.GetOrdinal("ORDER_PALLET_LANG")),
-                                        ElectPrint = reader.GetString(reader.GetOrdinal("ElectPrint"))
+                                        Order_Detail_Id = reader.IsDBNull(reader.GetOrdinal("Order_Detail_Id")) ? 0 : reader.GetInt32(reader.GetOrdinal("Order_Detail_Id")),
+                                        FO_Number = reader.IsDBNull(reader.GetOrdinal("FO_Number")) ? "" : reader.GetString(reader.GetOrdinal("FO_Number")),
+                                        BOS_Number = reader.IsDBNull(reader.GetOrdinal("BOS_Number")) ? "" : reader.GetString(reader.GetOrdinal("BOS_Number")),
+                                        Mch_Pin_Number = reader.IsDBNull(reader.GetOrdinal("Mch_Pin_Number")) ? "" : reader.GetString(reader.GetOrdinal("Mch_Pin_Number")),
+                                        Mch_Pin_Precet_Reading = reader.IsDBNull(reader.GetOrdinal("Mch_Pin_Precet_Reading")) ? 0 : reader.GetFloat(reader.GetOrdinal("Mch_Pin_Precet_Reading")),
+                                        Mch_Torque_Value = reader.IsDBNull(reader.GetOrdinal("Mch_Torque_Value")) ? 0 : reader.GetFloat(reader.GetOrdinal("Mch_Torque_Value")),
+                                        Pallet_Number = reader.IsDBNull(reader.GetOrdinal("Pallet_Number")) ? 0 : reader.GetInt32(reader.GetOrdinal("Pallet_Number")),
+                                        Truck_Number = reader.IsDBNull(reader.GetOrdinal("Truck_Number")) ? 0 : reader.GetInt32(reader.GetOrdinal("Truck_Number")),
+                                        Language_Code = reader.IsDBNull(reader.GetOrdinal("Language_Code")) ? "" : reader.GetString(reader.GetOrdinal("Language_Code")),
+                                        Stencil_Id = reader.IsDBNull(reader.GetOrdinal("Stencil_Id")) ? "" : reader.GetString(reader.GetOrdinal("Stencil_Id")),
+                                        First_Piece_In_Pallet = reader.IsDBNull(reader.GetOrdinal("First_Piece_In_Pallet")) ? "" : reader.GetString(reader.GetOrdinal("First_Piece_In_Pallet")),
+                                        ORDER_PALLET_LANG = reader.IsDBNull(reader.GetOrdinal("ORDER_PALLET_LANG")) ? "" : reader.GetString(reader.GetOrdinal("ORDER_PALLET_LANG")),
+                                        ElectPrint = reader.IsDBNull(reader.GetOrdinal("ElectPrint")) ? "" : reader.GetString(reader.GetOrdinal("ElectPrint"))
                                     };
                                     ElectrodeDetailList.Add(order);
                                 }

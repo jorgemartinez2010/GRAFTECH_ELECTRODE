@@ -12,7 +12,7 @@ let lblbos = ""; //BOS Number
 let lblpallet = ""; //Pallet Number
 let lbltruck = ""; //Truck Number
 let PackageDunnage = ""; // Package_Dunnage_ID
-let isEditElectrode = false; // Flag para saber si se esta editando o guardando un nuevo electrodo
+let isSupervisorAuthenticated = false; // Bandera para indicar si el supervisor se ha autenticado
 let idToDelete = null; //Id a eliminar
 let intervalId = null; //Intervalo de timer
 
@@ -23,6 +23,17 @@ $(document).ready(function () {
     $("#btnVerifyElectrodes").prop('disabled', true);
 
     loadOrdersList();
+
+    var connection = $.hubConnection();
+    var hub = connection.createHubProxy("TorqueHub");
+
+    hub.on("receiveTorque", function (value) {
+        $('#txtTorqueMP').val(value);
+    });
+
+    connection.start().done(function () {
+        console.log("SignalR conectado");
+    });
 });
 
 window.onerror = function (message, source, lineno, colno, error) {
@@ -184,11 +195,8 @@ function clickBtnSave() {
         return;
     }
 
-    if (isEditElectrode === false) {
-        saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLecture);
-    } else {
-        //editElectrode(NippleID, BosNumber, TorqueMP, MchLecture);
-    }
+    saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLecture);
+
 }
 function modalSupport() {
     let modalDelete = document.getElementById('Mp1');
@@ -333,9 +341,9 @@ function saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLect
             NippleID: NippleID,
             Torque: TorqueMP,
             Lecture: MchLecture,
-            FO_Number: isEditElectrode,
             Precet: lblPrecetOrd,
-            PinPNOrd: PinPNOrd
+            PinPNOrd: PinPNOrd,
+            isSupervisorAuthenticated: isSupervisorAuthenticated
         },
         beforeSend: function () {
             lblUpdPin = "N";
@@ -390,7 +398,8 @@ function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, 
             FO_Number: lblFo,
             PalletNumber: PalletNumber,
             TruckNumber: TruckNumber,
-            PinPNOrd: PinPNOrd
+            PinPNOrd: PinPNOrd,
+            isSupervisorAuthenticated: isSupervisorAuthenticated
         },
         beforeSend: function () {
             lblUpdPin = "Y";
@@ -398,6 +407,11 @@ function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, 
         success: function (data) {
             if (data.IsSuccess) {
                 //limpia textbox
+                // Cerrar modal
+                let modalEdit = document.getElementById('ModalEditElectrode');
+                let modal = bootstrap.Modal.getInstance(modalEdit);
+                modal.hide();
+
                 cleanTextBoxEdit();
 
                 $('#OrderDetailsTable').DataTable().ajax.reload();
@@ -487,6 +501,7 @@ function toggleTimer(start) {
 }
 $('#orderSelect').on('change', function () {
     let Order_ID = $('#orderSelect').val();
+    isSupervisorAuthenticated = false;
     if (Order_ID) {
         $.ajax({
             url: '/Home/GetOrderDetails',
@@ -825,11 +840,11 @@ $('#confirmPwdSup').on('click', function () {
                 let modalEl = document.getElementById('Mp1');
                 let modal = bootstrap.Modal.getInstance(modalEl);
                 modal.hide();
-                isEditElectrode = false;
                 $('#OrderDetailsTable').DataTable().ajax.reload();
 
                 showToast(data.Message, "success");
                 cleanTextBox();
+                isSupervisorAuthenticated = true;
             } else {
                 showToast(data.Message, "warning");
             }
