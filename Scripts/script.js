@@ -608,7 +608,7 @@ $(document).on('click', '.delete-btn', function () {
     idToDelete = $(this).data('id');
 
     // Cambiar mensaje dinámico
-    $('.modal-body').html(`¿Seguro que deseas eliminar el registro <b>${idToDelete}</b>?`);
+    $('#modalBodyDelete').html(`¿Seguro que deseas eliminar el registro <b>${idToDelete}</b>?`);
 
     let modalDelete = document.getElementById('staticBackdrop');
 
