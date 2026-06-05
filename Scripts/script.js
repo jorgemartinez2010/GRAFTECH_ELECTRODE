@@ -24,8 +24,8 @@ $(document).ready(function () {
 
     loadOrdersList();
 
-    var connection = $.hubConnection();
-    var hub = connection.createHubProxy("TorqueHub");
+    let connection = $.hubConnection();
+    let hub = connection.createHubProxy("TorqueHub");
 
     hub.on("receiveTorque", function (value) {
         $('#txtTorqueMP').val(value);
@@ -34,9 +34,26 @@ $(document).ready(function () {
     connection.start().done(function () {
         console.log("SignalR conectado");
     });
+
 });
 
-window.onerror = function (message, source, lineno, colno, error) {
+$(document).keydown(function (event) {
+    if ($("#txtPwdSup").is(":focus")) {
+        switch (event.key) {
+            case "Enter":
+                $("#confirmPwdSup").click();
+                break;
+            case "Escape":
+                $('#cancelBtnPwdSup').click();
+                break;
+            default:
+                break;
+        }
+    }
+});
+
+
+globalThis.onerror = function (message, source, lineno, colno, error) {
     $.post('/Home/LogJsError', {
         type: 'js',
         message: message,
@@ -202,6 +219,10 @@ function modalSupport() {
     let modalDelete = document.getElementById('Mp1');
     let modal = new bootstrap.Modal(modalDelete);
     modal.show();
+
+    $('#Mp1').on('shown.bs.modal', function () {
+        $('#txtPwdSup').focus();
+    });
 }
 function loadDataTable(callback) {
     let idorder = $('#orderSelect').val();
@@ -608,7 +629,7 @@ $(document).on('click', '.delete-btn', function () {
     idToDelete = $(this).data('id');
 
     // Cambiar mensaje dinámico
-    $('.modal-body').html(`¿Seguro que deseas eliminar el registro <b>${idToDelete}</b>?`);
+    $('#modalBodyDelete').html(`¿Seguro que deseas eliminar el registro <b>${idToDelete}</b>?`);
 
     let modalDelete = document.getElementById('staticBackdrop');
 

@@ -49,8 +49,8 @@ namespace GRAFTECH.Services
             {
                 req.NippleID = req.NippleID.ToUpper();
 
-                //var validPin = _sqlService.ExistsNiple(req.NippleID, req.FO_Number);
-                var validPin = 1;
+                var validPin = _sqlService.ExistsNiple(req.NippleID, req.FO_Number);
+                //var validPin = 1;
                 if (validPin == 0)
                     return Result<string>.Failure("No se encontró el niple");
 
