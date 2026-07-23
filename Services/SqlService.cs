@@ -1,4 +1,5 @@
 ﻿using GRAFTECH.Models;
+using GRAFTECH.Models.req;
 using GRAFTECH.Models.res;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -491,7 +492,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             }
             catch (InvalidCastException ex)
             {
-                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}"); 
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}");
                 message = "Error al convertir los datos de la base.";
             }
             catch (InvalidOperationException ex)
@@ -547,7 +548,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             }
             catch (InvalidCastException ex)
             {
-                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Detail_Preset_EL enviando parametros @Order_Detail_ID={OrderDetailID}, @OF_Number={FO_Number}, @BOS_Number={BosNumber}, @Pin_Year={PinYear}, @PinLbl={PinNumber}, @Pin_Reading={Lecture}, @Pallet_Number={PalletNumber}, @Truck_Number={TruckNumber}, @Pin_Torque={Torque}");    
+                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spu_Detail_Preset_EL enviando parametros @Order_Detail_ID={OrderDetailID}, @OF_Number={FO_Number}, @BOS_Number={BosNumber}, @Pin_Year={PinYear}, @PinLbl={PinNumber}, @Pin_Reading={Lecture}, @Pallet_Number={PalletNumber}, @Truck_Number={TruckNumber}, @Pin_Torque={Torque}");
                 message = "Error al convertir los datos de la base.";
             }
             catch (InvalidOperationException ex)
@@ -563,7 +564,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
 
             return Result<string>.Failure(message);
         }
-        public Result<ElectrodeLabel> GetDataToPrintElectrode(string FO_Number, string BosNumber)
+        public Result<PrintLabelResponse> GetDataToPrintElectrode(string FO_Number, string BosNumber, string Language)
         {
             string message = "";
             try
@@ -572,38 +573,24 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
                 {
                     conn.Open();
 
-                    using (SqlCommand cmd = new SqlCommand("spr_Electrode_Label1", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_Print_Electrode_Label", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.CommandTimeout = 20;
-                        cmd.Parameters.Add(new SqlParameter("@FO_Number", FO_Number));
-                        cmd.Parameters.Add(new SqlParameter("@BOS_Number", BosNumber));
+                        cmd.Parameters.Add(new SqlParameter("@FO_Number_label", FO_Number));
+                        cmd.Parameters.Add(new SqlParameter("@BOS_Number_label", BosNumber));
+                        cmd.Parameters.Add(new SqlParameter("@Label_Language", Language));
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (reader.HasRows)
+                            if (reader.Read())
                             {
-                                if (reader.Read())
+                                return Result<PrintLabelResponse>.Success(new PrintLabelResponse
                                 {
-                                    ElectrodeLabel label = new ElectrodeLabel()
-                                    {
-                                        CodeQR = reader.GetString(reader.GetOrdinal("CodeQR")),
-                                        ELECTRODE_SIZE_MM = reader.GetString(reader.GetOrdinal("ELECTRODE_SIZE_MM")),
-                                        ELECTRODE_SIZE_INCHES = reader.GetString(reader.GetOrdinal("ELECTRODE_SIZE_INCHES")),
-                                        BOS_NUMBER = reader.GetString(reader.GetOrdinal("BOS_NUMBER")),
-                                        IECNumber = reader.GetString(reader.GetOrdinal("IECNumber")),
-                                        ELECTRODE_LENGTH_MM = reader.GetDouble(reader.GetOrdinal("ELECTRODE_LENGTH_MM")),
-                                        ELECTRODE_LENGTH_INCHES = reader.GetDouble(reader.GetOrdinal("ELECTRODE_LENGTH_INCHES")),
-                                        ELECTRODE_WEIGHT_KG = reader.GetDouble(reader.GetOrdinal("ELECTRODE_WEIGHT_KG")),
-                                        ELECTRODE_WEIGHT_POUNDS = reader.GetDouble(reader.GetOrdinal("ELECTRODE_WEIGHT_POUNDS")),
-                                        PIN_WEIGHT_KG = reader.GetDouble(reader.GetOrdinal("PIN_WEIGHT_KG")),
-                                        PIN_WEIGHT_POUNDS = reader.GetDouble(reader.GetOrdinal("PIN_WEIGHT_POUNDS")),
-                                        NET_WEIGHT_KG = reader.GetDouble(reader.GetOrdinal("NET_WEIGHT_KG")),
-                                        NET_WEIGHT_POUNDS = reader.GetDouble(reader.GetOrdinal("NET_WEIGHT_POUNDS")),
-                                        CodeBr = reader.GetString(reader.GetOrdinal("CodeBr"))
-                                    };
-                                    return Result<ElectrodeLabel>.Success(label);
-                                }
+                                    LabelCode = reader.IsDBNull(reader.GetOrdinal("LabelCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("LabelCode")),
+                                    PrinterIpAddress = reader.GetString(reader.GetOrdinal("PrinterIpAddress")),
+                                    PrinterPort = reader.GetString(reader.GetOrdinal("PrinterPort"))
+                                });
                             }
                         }
                     }
@@ -611,33 +598,56 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             }
             catch (SqlException ex)
             {
-                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
-                message = "Ocurrio un error al consultar la base de datos";
+                Log.Error(
+                    ex,
+                    "Error al consultar la base de datos. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    FO_Number,
+                    BosNumber);
+
+                message = "Ocurrió un error al consultar la base de datos.";
             }
             catch (TimeoutException ex)
             {
-                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
+                Log.Error(
+                    ex,
+                    "Error de timeout al ejecutar la consulta. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    FO_Number,
+                    BosNumber);
+
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
-                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
+                Log.Error(
+                    ex,
+                    "Error de conversión al ejecutar la consulta. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    FO_Number,
+                    BosNumber);
+
                 message = "Error al convertir los datos de la base.";
             }
             catch (InvalidOperationException ex)
             {
-                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: spr_Electrode_Label1 enviando parametros @FO_Number={FO_Number}, @BOS_Number={BosNumber}");
+                Log.Error(
+                    ex,
+                    "Error de operación inválida al ejecutar la consulta. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    FO_Number,
+                    BosNumber);
+
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
-                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetDataToPrintElectrode()");
+                Log.Error(
+                    ex,
+                    "Error inesperado al ejecutar la consulta. Error en método GetDataToPrintElectrode()");
+
                 message = ex.Message;
             }
 
-            return Result<ElectrodeLabel>.Failure(message);
+            return Result<PrintLabelResponse>.Failure(message);
         }
-        public Result<PalletLabel> GetDataToPrintPallet(int Order_ID, int Pallet_Number)
+        public Result<PrintLabelResponse> GetDataToPrintPallet(int Order_ID, int Pallet_Number, string Language)
         {
             string message = "";
             try
@@ -646,51 +656,24 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
                 {
                     conn.Open();
 
-                    using (SqlCommand cmd = new SqlCommand("sps_Order_Pallet_UP", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_Print_Pallet_Label", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.CommandTimeout = 20;
-                        cmd.Parameters.Add(new SqlParameter("@Order_ID", Order_ID));
-                        cmd.Parameters.Add(new SqlParameter("@Pallet_Number", Pallet_Number));
+                        cmd.Parameters.Add(new SqlParameter("@Order_ID_Label", Order_ID));
+                        cmd.Parameters.Add(new SqlParameter("@Pallet_Number_label", Pallet_Number));
+                        cmd.Parameters.Add(new SqlParameter("@Label_Language", Language));
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (reader.HasRows)
+                            if (reader.Read())
                             {
-                                if (reader.Read())
+                                return Result<PrintLabelResponse>.Success(new PrintLabelResponse
                                 {
-                                    PalletLabel label = new PalletLabel()
-                                    {
-                                        PALLET_NUMBER = reader.IsDBNull(reader.GetOrdinal("PALLET_NUMBER")) ? 0 : reader.GetInt32(reader.GetOrdinal("PALLET_NUMBER")),
-                                        ORDER_NUMBER = reader.IsDBNull(reader.GetOrdinal("ORDER_NUMBER")) ? "" : reader.GetString(reader.GetOrdinal("ORDER_NUMBER")),
-                                        Long_Name = reader.IsDBNull(reader.GetOrdinal("Long_Name")) ? "" : reader.GetString(reader.GetOrdinal("Long_Name")),
-                                        ADDRESS_1 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_1")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_1")),
-                                        ADDRESS_2 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_2")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_2")),
-                                        ADDRESS_3 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_3")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_3")),
-                                        ADDRESS_4 = reader.IsDBNull(reader.GetOrdinal("ADDRESS_4")) ? "" : reader.GetString(reader.GetOrdinal("ADDRESS_4")),
-                                        SHIP_DATE = reader.IsDBNull(reader.GetOrdinal("SHIP_DATE")) ? "" : reader.GetString(reader.GetOrdinal("SHIP_DATE")),
-                                        CUSTOMER_ORDER_NUMBER = reader.IsDBNull(reader.GetOrdinal("CUSTOMER_ORDER_NUMBER")) ? "" : reader.GetString(reader.GetOrdinal("CUSTOMER_ORDER_NUMBER")),
-                                        STENCIL_SEQUENCE = reader.IsDBNull(reader.GetOrdinal("STENCIL_SEQUENCE")) ? 0 : reader.GetInt32(reader.GetOrdinal("STENCIL_SEQUENCE")),
-                                        STENCIL_SEQUENCE_LABEL = reader.IsDBNull(reader.GetOrdinal("STENCIL_SEQUENCE_LABEL")) ? "" : reader.GetString(reader.GetOrdinal("STENCIL_SEQUENCE_LABEL")),
-                                        NET_WEIGHT = reader.IsDBNull(reader.GetOrdinal("NET_WEIGHT")) ? 0 : reader.GetDouble(reader.GetOrdinal("NET_WEIGHT")),
-                                        NET_WEIGHT_LB = reader.IsDBNull(reader.GetOrdinal("NET_WEIGHT_LB")) ? 0 : reader.GetDouble(reader.GetOrdinal("NET_WEIGHT_LB")),
-                                        GROSS_WEIGHT = reader.IsDBNull(reader.GetOrdinal("GROSS_WEIGHT")) ? 0 : reader.GetDouble(reader.GetOrdinal("GROSS_WEIGHT")),
-                                        GROSS_WEIGHT_LB = reader.IsDBNull(reader.GetOrdinal("GROSS_WEIGHT_LB")) ? 0 : reader.GetDouble(reader.GetOrdinal("GROSS_WEIGHT_LB")),
-                                        PALLET_COUNT = reader.IsDBNull(reader.GetOrdinal("PALLET_COUNT")) ? 0 : reader.GetInt32(reader.GetOrdinal("PALLET_COUNT")),
-                                        PIECES_PER_PALLET = reader.IsDBNull(reader.GetOrdinal("PIECES_PER_PALLET")) ? 0 : reader.GetInt32(reader.GetOrdinal("PIECES_PER_PALLET")),
-                                        PIECE_COUNT = reader.IsDBNull(reader.GetOrdinal("PIECE_COUNT")) ? 0 : reader.GetInt32   (reader.GetOrdinal("PIECE_COUNT")),
-                                        COMPANY_NAME = reader.IsDBNull(reader.GetOrdinal("COMPANY_NAME")) ? "" : reader.GetString(reader.GetOrdinal("COMPANY_NAME")),
-                                        COMPANY_ADDRESS = reader.IsDBNull(reader.GetOrdinal("COMPANY_ADDRESS")) ? "" : reader.GetString(reader.GetOrdinal("COMPANY_ADDRESS")),
-                                        ORDER_TYPE = reader.IsDBNull(reader.GetOrdinal("ORDER_TYPE")) ? "" : reader.GetString(reader.GetOrdinal("ORDER_TYPE")),
-                                        GRADE = reader.IsDBNull(reader.GetOrdinal("GRADE")) ? "" : reader.GetString(reader.GetOrdinal("GRADE")),
-                                        DIAMETER_MM = reader.IsDBNull(reader.GetOrdinal("DIAMETER_MM")) ? 0 : reader.GetInt32(reader.GetOrdinal("DIAMETER_MM")),
-                                        LENGTH_MM = reader.IsDBNull(reader.GetOrdinal("LENGTH_MM")) ? 0 : reader.GetInt32(reader.GetOrdinal("LENGTH_MM")),
-                                        ADDITIONAL_INFO = reader.IsDBNull(reader.GetOrdinal("ADDITIONAL_INFO")) ? "" : reader.GetString(reader.GetOrdinal("ADDITIONAL_INFO")),
-                                        PART_NUMBER = reader.IsDBNull(reader.GetOrdinal("PART_NUMBER")) ? "" : reader.GetString(reader.GetOrdinal("PART_NUMBER")),
-                                        Grade2 = reader.IsDBNull(reader.GetOrdinal("Grade2")) ? "" : reader.GetString(reader.GetOrdinal("Grade2"))
-                                    };
-                                    return Result<PalletLabel>.Success(label);
-                                }
+                                    LabelCode = reader.IsDBNull(reader.GetOrdinal("LabelCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("LabelCode")),
+                                    PrinterIpAddress = reader.GetString(reader.GetOrdinal("PrinterIpAddress")),
+                                    PrinterPort = reader.GetString(reader.GetOrdinal("PrinterPort"))
+                                });
                             }
                         }
                     }
@@ -698,31 +681,54 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             }
             catch (SqlException ex)
             {
-                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
-                message = "Ocurrio un error al consultar la base de datos";
+                Log.Error(
+                    ex,
+                    "Error al consultar la base de datos. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    Order_ID,
+                    Pallet_Number);
+
+                message = "Ocurrió un error al consultar la base de datos.";
             }
             catch (TimeoutException ex)
             {
-                Log.Error($"Error de timeout al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
+                Log.Error(
+                    ex,
+                    "Error de timeout al ejecutar la consulta. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    Order_ID,
+                    Pallet_Number);
+
                 message = "La consulta tardó demasiado en ejecutarse.";
             }
             catch (InvalidCastException ex)
             {
-                Log.Error($"Error de conversión al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
+                Log.Error(
+                    ex,
+                    "Error de conversión al ejecutar la consulta. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    Order_ID,
+                    Pallet_Number);
+
                 message = "Error al convertir los datos de la base.";
             }
             catch (InvalidOperationException ex)
             {
-                Log.Error($"Error de operación inválida al ejecutar la consulta: {ex.Message} \nError en stored procedure: sps_Order_Pallet_UP enviando parametros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}");
+                Log.Error(
+                    ex,
+                    "Error de operación inválida al ejecutar la consulta. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    Order_ID,
+                    Pallet_Number);
+
                 message = "Operación inválida al ejecutar la consulta.";
             }
             catch (Exception ex)
             {
-                Log.Error($"Error inesperado al ejecutar la consulta: {ex.Message} \nError en metodo GetDataToPrintPallet()");
+                Log.Error(
+                    ex,
+                    "Error inesperado al ejecutar la consulta. Error en método GetDataToPrintPallet()");
+
                 message = ex.Message;
             }
 
-            return Result<PalletLabel>.Failure(message);
+            return Result<PrintLabelResponse>.Failure(message);
         }
         public string GetIpToPrint(string Label)
         {

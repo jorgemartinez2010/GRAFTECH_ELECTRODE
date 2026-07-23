@@ -9,6 +9,7 @@ namespace GRAFTECH.Models.req
     {
         public string FO_Number { get; set; }
         public string BOS_Number { get; set; }
-        public string Language_Code { get; set; }
+        public string Language { get; set; }
+        public string Printer_Language { get; set; } = "ZPL";
     }
 }

@@ -104,7 +104,7 @@ function loadOrdersList() {
     });
 }
 function reorderPallets() {
-    Order_ID = $('#orderSelect').val();
+    let Order_ID = $('#orderSelect').val();
     $.ajax({
         url: '/Home/GetReorderPallets',
         type: 'GET',
@@ -748,6 +748,8 @@ $('#confirmEdit').on('click', function () {
     $btn.prop('disabled', false);
 });
 function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
+    let Language = Language_Code === "en-us" ? "ENG" : "ESP";
+    let Printer_Language = "ZPL";
     $.ajax({
         url: '/Home/SendPrintElectrode',
         type: 'POST',
@@ -755,15 +757,16 @@ function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
         data: {
             FO_Number: FO_Number,
             BOS_Number: BOS_Number,
-            Language_Code: Language_Code
+            Language: Language,
+            Printer_Language: Printer_Language
         },
         success: function (data) {
             if (data.IsSuccess) {
                 showToast("Impresion enviada");
-                callback(true);
             } else {
                 showToast(data.Message, "error");
             }
+            callback(true);
         },
         error: function (xhr, status, error) {
 
@@ -786,6 +789,8 @@ function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
 }
 function printPallet(Pallet_Number, Order_Pallet_Lang, callback) {
     let Order_ID = $('#orderSelect').val();
+    let Language = Order_Pallet_Lang === "en-us" ? "ENG" : "ESP";
+    let Printer_Language = "ZPL";
 
     $.ajax({
         url: '/Home/SendPrintPallet',
@@ -794,15 +799,22 @@ function printPallet(Pallet_Number, Order_Pallet_Lang, callback) {
         data: {
             Order_ID: Order_ID,
             Pallet_Number: Pallet_Number,
-            ORDER_PALLET_LANG: Order_Pallet_Lang
+            Language: Language,
+            Printer_Language: Printer_Language
         },
         success: function (data) {
+            console.log(data);
             if (data.IsSuccess) {
-                showToast("Se imprimio etiqueta");
-                callback(true);
+                if (data.Data.LabelCode !== undefined && data.Data.LabelCode !== null) {
+                    showToast("Se imprimio etiqueta");
+                } else {
+                    showToast("No se imprimio etiqueta", "error");
+                }
             } else {
                 showToast(data.Message, "error");
             }
+            callback(true);
+
         },
         error: function (xhr, status, error) {
 

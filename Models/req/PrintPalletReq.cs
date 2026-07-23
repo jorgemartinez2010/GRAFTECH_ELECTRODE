@@ -9,6 +9,7 @@ namespace GRAFTECH.Models.req
     {
         public int Order_ID { get; set; }
         public int Pallet_Number { get; set; }
-        public string ORDER_PALLET_LANG { get; set; }
+        public string Language { get; set; }
+        public string Printer_Language { get; set; } = "ZPL";
     }
 }
