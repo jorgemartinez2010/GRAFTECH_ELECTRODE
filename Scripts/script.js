@@ -22,12 +22,18 @@ $(document).ready(function () {
     $("#btnReorderPallets").prop('disabled', true);
     $("#btnVerifyElectrodes").prop('disabled', true);
 
+    sessionStorage.setItem("linea", "LINEA1");
+
     loadOrdersList();
 
     let connection = $.hubConnection();
+    connection.qs = {
+        linea: sessionStorage.getItem("linea")
+    };
     let hub = connection.createHubProxy("TorqueHub");
 
     hub.on("receiveTorque", function (value) {
+        console.log(value);
         $('#txtTorqueMP').val(value);
     });
 
