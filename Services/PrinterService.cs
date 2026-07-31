@@ -11,11 +11,9 @@ namespace GRAFTECH.Services
     public class PrinterService
     {
         private readonly SqlService _sqlService;
-        private readonly GenerateZpl _generateZpl;
-        public PrinterService(SqlService sqlService, GenerateZpl generateZpl)
+        public PrinterService(SqlService sqlService)
         {
             _sqlService = sqlService;
-            _generateZpl = generateZpl;
         }
         public async Task<bool> SendToPrint(string ip, int port, string data)
         {
@@ -23,7 +21,7 @@ namespace GRAFTECH.Services
             {
                 using (var client = new TcpClient())
                 {
-                    client.SendTimeout = 1000;
+                    client.SendTimeout = 5000;
                     await client.ConnectAsync(ip, port);
                     using (var stream = client.GetStream())
                     {
@@ -33,235 +31,88 @@ namespace GRAFTECH.Services
                 }
                 return true;
             }
+            catch (TimeoutException te)
+            {
+                Log.Error(
+                    te,
+                    "Error de tiempo de espera al enviar a imprimir. Error en metodo SendToPrint() con parametros IP={IP}, Port={Port}, Data={Data}",
+                    ip,
+                    port,
+                    data);
+                return false;
+            }
+            catch (SocketException se)
+            {
+                Log.Error(
+                    se,
+                    "Error de socket al enviar a imprimir. Error en metodo SendToPrint() con parametros IP={IP}, Port={Port}, Data={Data}",
+                    ip,
+                    port,
+                    data);
+                return false;
+            }
             catch (Exception ex)
             {
-                Log.Error($"Error inesperado al enviar a imprimir: {ex.Message} \nError en metodo SendToPrint() con parametros IP={ip}, Port={port}, Data={data}");
+                Log.Error(
+                    ex,
+                    "Error inesperado al enviar a imprimir. Error en metodo SendToPrint() con parametros IP={IP}, Port={Port}, Data={Data}",
+                    ip,
+                    port,
+                    data);
                 return false;
             }
         }
-        public async Task<Result<bool>> PrintElectrode(string FO_Number, string BosNumber, string Language_Code)
+        public async Task<Result<bool>> PrintElectrode(string FO_Number, string BosNumber, string Language)
         {
             try
             {
-                var result = _sqlService.GetDataToPrintElectrode(FO_Number, BosNumber);
+
+                var result = _sqlService.GetDataToPrintElectrode(FO_Number, BosNumber, Language);
                 if (!result.IsSuccess) return Result<bool>.Failure(result.Message);
 
-                var ipPrinter = _sqlService.GetIpToPrint("Electrode");
+                var IsPrinted = await SendToPrint(result.Data.PrinterIpAddress, Convert.ToInt32(result.Data.PrinterPort), result.Data.LabelCode);
 
-                var labels = _generateZpl.CreateLabelFieldsElectrode(result.Data, Language_Code);
-                var zpl = _generateZpl.ApplyReplacements(zplElectrode, labels);
-
-                var IsPrinted = await SendToPrint(ipPrinter, 9100, zpl);
+                if (!IsPrinted)
+                    return Result<bool>.Failure("No fue posible imprimir la etiqueta. Consulte el log para obtener más detalles.");
 
                 return Result<bool>.Success(IsPrinted);
             }
             catch (Exception ex)
             {
-                Log.Error($"Error inesperado al intentar imprimir el electrodo: {ex.Message} \nError en metodo PrintElectrode() con parametros FO_Number={FO_Number}, BosNumber={BosNumber}, Language_Code={Language_Code}");
+
+                Log.Error(
+                    ex,
+                    "Error inesperado al intentar imprimir el pallet. Método: PrintPallet(). Parámetros: FO_Number={FO_Number}, BosNumber={BosNumber}, Language={Language}",
+                    FO_Number,
+                    BosNumber,
+                    Language);
                 return Result<bool>.Failure("Ocurrió un error al intentar imprimir el electrodo.");
             }
         }
-        public async Task<Result<bool>> PrintPallet(int Order_ID, int Pallet_Number, string Language_Code)
+        public async Task<Result<bool>> PrintPallet(int Order_ID, int Pallet_Number, string Language)
         {
             try
             {
-                var result = _sqlService.GetDataToPrintPallet(Order_ID, Pallet_Number);
+                var result = _sqlService.GetDataToPrintPallet(Order_ID, Pallet_Number, Language);
                 if (!result.IsSuccess) return Result<bool>.Failure(result.Message);
 
-                var ipPrinter = _sqlService.GetIpToPrint("Pallet");
+                var IsPrinted = await SendToPrint(result.Data.PrinterIpAddress, Convert.ToInt32(result.Data.PrinterPort), result.Data.LabelCode);
 
-                var labels = _generateZpl.CreateLabelFieldsPallet(result.Data, Language_Code);
-                
-                var zpl = _generateZpl.ApplyReplacements(zplPallet, labels);
-
-                var IsPrinted = await SendToPrint(ipPrinter, 9100, zpl);
+                if (!IsPrinted)
+                    return Result<bool>.Failure("No fue posible imprimir la etiqueta. Consulte el log para obtener más detalles.");
 
                 return Result<bool>.Success(IsPrinted);
             }
             catch (Exception ex)
             {
-                Log.Error($"Error inesperado al intentar imprimir el pallet: {ex.Message} \nError en metodo PrintPallet() con parametros Order_ID={Order_ID}, Pallet_Number={Pallet_Number}, Language_Code={Language_Code}");
+                Log.Error(
+                    ex,
+                    "Error inesperado al intentar imprimir el pallet. Método: PrintPallet(). Parámetros: Order_ID={Order_ID}, Pallet_Number={Pallet_Number}, Language={Language}",
+                    Order_ID,
+                    Pallet_Number,
+                    Language);
                 return Result<bool>.Failure("Ocurrió un error al intentar imprimir el pallet.");
             }
         }
-
-        private readonly string zplElectrode = @"^XA
-            ^CI28
-            ^PW800
-            ^LL550
-
-            ^FT300,180^BQN,2,5^FDHM,{CodeQR}^FS
-
-            ^FO30,30
-            ^A0N,30,30
-            ^FD{ELABEL_lblElectrodeSize}^FS
-
-            ^FO450,30
-            ^A0N,30,30
-            ^FD{ELECTRODE_SIZE_MM} mm^FS
-
-            ^FO450,70
-            ^A0N,28,28
-            ^FD{ELECTRODE_SIZE_INCHES} in^FS
-
-            ^FO30,80
-            ^A0N,30,30
-            ^FDSpld^FS
-
-            ^FO30,120
-            ^A0N,30,30
-            ^FD{ELABEL_lblBosNumber}^FS
-
-            ^FO450,120
-            ^A0N,45,45
-            ^FD{BOS_NUMBER}^FS
-
-            ^FO30,170
-            ^A0N,30,30
-            ^FD{ELABEL_lblSocketSize}^FS
-
-            ^FO300,170
-            ^A0N,30,30
-            ^FD{IECNumber}^FS
-
-            ^FO30,210
-            ^A0N,30,30
-            ^FD{ELABEL_lblElectrodeLength}^FS
-
-            ^FO300,210
-            ^A0N,30,30
-            ^FD{ELECTRODE_LENGTH_MM} mm^FS
-
-            ^FO450,210
-            ^A0N,30,30
-            ^FD{ELECTRODE_LENGTH_INCHES} in^FS
-
-            ^FO30,250
-            ^A0N,30,30
-            ^FD{ELABEL_lblElectrodeWeight}^FS
-
-            ^FO300,250
-            ^A0N,30,30
-            ^FD{ELECTRODE_WEIGHT_KG} kg^FS
-
-            ^FO450,250
-            ^A0N,30,30
-            ^FD{ELECTRODE_WEIGHT_POUNDS} lb^FS
-
-            ^FO30,290
-            ^A0N,30,30
-            ^FD{ELABEL_lblPinWeight}^FS
-
-            ^FO300,290
-            ^A0N,30,30
-            ^FD{PIN_WEIGHT_KG} kg^FS
-
-            ^FO450,290
-            ^A0N,30,30
-            ^FD{PIN_WEIGHT_POUNDS} lb^FS
-
-            ^FO30,330
-            ^A0N,30,30
-            ^FD{ELABEL_lblTotalWeight}^FS
-
-            ^FO300,330
-            ^A0N,30,30
-            ^FD{NET_WEIGHT_KG} kg^FS
-
-            ^FO450,330
-            ^A0N,30,30
-            ^FD{NET_WEIGHT_POUNDS} lb^FS
-
-            ^FO30,390
-            ^BY3,3,80
-            ^BCN,80,Y,N,N
-            ^FD{CodeBr}^FS
-
-
-            ^XZ
-            ";
-
-        private readonly string zplPallet = @"
-            ^XA
-            ^PW800
-            ^LH0,0
-            ^FO5,5^GB790,595,2^FS
-            ^FO5,100^GB790,2,2^FS
-            ^FO5,245^GB790,2,2^FS
-            ^FO5,285^GB790,2,2^FS
-            ^FO5,325^GB790,2,2^FS
-            ^FO5,365^GB790,2,2^FS
-            ^FO5,405^GB790,2,2^FS
-            ^FO5,475^GB790,2,2^FS
-            ^FO5,545^GB790,2,2^FS
-            ^FO395,245^GB2,230,2^FS
-            ^FO395,245^GB2,160,2^FS
-            ^FT380,70^A0N,32^FH\^FD{PLABEL_lblOrderType}^FS
-            ^FT20,125^A0N,18^FH\^FD{PLABEL_lblTo}:^FS
-            ^FT{PLABEL_ToXPosition},135^A0N,32^FH\^FD{Long_Name}^FS
-            ^FT{PLABEL_ToXPosition},167^A0N,32^FH\^FD{ADDRESS_1}^FS
-            ^FT{PLABEL_ToXPosition},200^A0N,32^FH\^FD{ADDRESS_2}^FS
-            ^FT{PLABEL_ToXPosition},235^A0N,32^FH\^FD{ADDRESS_3}^FS
-            ^FT15,270^A0N,18^FH\^FD{PLABEL_lblDimensions}^FS
-            ^FO200,252^A0N,35^FB180,1,0,R^FH\^FD{DIAMETER_MM} x {LENGTH_MM}^FS
-            ^FT405,270^A0N,18^FH\^FD{PLABEL_lblGrade}^FS
-            ^FO600,252^A0N,35^FB180,1,0,R^FH\^FD{GRADE}^FS
-            ^FT15,310^A0N,18^FH\^FD{PLABEL_lblNet}^FS
-            ^FO220,292^A0N,35^FB160,1,0,R^FH\^FD{NET_WEIGHT}^FS
-            ^FT405,310^A0N,18^FH\^FD{PLABEL_lblNet}^FS
-            ^FO620,292^A0N,35^FB160,1,0,R^FH\^FD{NET_WEIGHT_LB}^FS
-            ^FT15,350^A0N,18^FH\^FD{PLABEL_lblGross}^FS
-            ^FO240,332^A0N,35^FB140,1,0,R^FH\^FD{GROSS_WEIGHT}^FS
-            ^FT405,350^A0N,18^FH\^FD{PLABEL_lblGross}^FS
-            ^FO620,332^A0N,35^FB160,1,0,R^FH\^FD{GROSS_WEIGHT_LB}^FS
-            ^FT15,390^A0N,18^FH\^FD{PLABEL_lblPieces}^FS
-            ^FO200,372^A0N,35^FB180,1,0,R^FH\^FD{PIECE_COUNT}^FS
-            ^FT405,390^A0N,18^FH\^FD{PLABEL_lblPallet}^FS
-            ^FO600,372^A0N,35^FB180,1,0,R^FH\^FD{PALLET_NUMBER} {PLABEL_lblOf} {PALLET_COUNT}^FS
-            ^FT15,430^A0N,18^FH\^FD{PLABEL_Label7}^FS
-            ^FO170,410^A0N,35^FB210,1,0,R^FH\^FD{ORDER_NUMBER}^FS
-            ^FT405,430^A0N,18^FH\^FD{PLABEL_lblOrder}^FS
-            ^FO600,410^A0N,35^FB180,2,0,R^FH\^FD{CUSTOMER_ORDER_NUMBER}^FS
-            ^FT15,505^A0N,18^FH\^FD{PLABEL_Label8}^FS
-            ^FO175,490^A0N,35^FH\^FD{ADDITIONAL_INFO}^FS
-            ^FT15,570^A0N,18^FD{PLABEL_lblMadeIn}^FS
-            ^FO80,560^A0N,35^FD{COMPANY_NAME}^FS
-            ^FT405,570^A0N,18^FD{PLABEL_Label3}^FS
-            ^FO540,560^A0N,35^FB240,1,0,R^FD{SHIP_DATE}^FS
-            ^FO0,0^GFA,03072,03072,00032,:Z64:eJztk89r1EAUxydNQgKFZgd20ENKPElP0mNRaLKQ2GuEDJ6k/glb8Cgmdo9C909YvZX+E92lwv4F3oQOKnjwkgXBUHfzfLO76S4lExAEL/sCkx/f+eQ7780bQjaxiU2swjCM4C+Re7PVs0YZvav7kDXhGsBw9cI5v+OvA4gm3gIo1vwpXT5Un7bX9ZrwAKa3L2bEo8UDX9PLZv4YVm8mrRZSffELp5FPpxZ4uARripUQ6BuGhASdpNqHtNDBwSU4BamtRJpLHoae5HONYgkIpVqLthY6CP3cAcjUvBkiL7xy7p+YnHc4jzhPKp4Q50bqtbwGOdG8PM090IAHtK0xXALD8db/4qIvPOGXpK4OyKdwnOMfkCeEJWbMo4SYCY8rHqAvHHEIan4g+VTyFPPG5Ml6/sgXl+LQz8pzBX+Nmb1JRwCEJ4wv/YM1Hutb+hmAgh8AjKa+5FmLUZk63pcTINeRL8m0nsf669hBoM0W/jEPAhYTFlf+cv/7v+fFLy/qeOyfwQSLB5NF/nJY3Ofh3zhYP6mL2j5MAeB6AkcLngc8NFhi4H3p74OsP/RUPPYO1j8dz46Rx7ansgRtensAnDmf9nKnqOXx/OL+p+Pckjz6yi1IsAeXOp7/y77wvwurnsfEvEHu/8qtmfRvUdqS4/oB3H4nnvwQenFTx5PnPxmLGQ9M2fFhYEahEQUhXrWz/39skb0tHJShDV9bRM/UenZgN+nm8JVBzAZ/8b5xfeao234WmZ1YNeGLeHhwZp/uq/hv3acvjnbHXRUvxNn9nf2dA5U+GX123X1X9X9bXGW2/cBW6e2T8UfX7bpK/6+97BHyLxVyqzP6dLR74gYKfa/39sOp/djOFHoYBp2w3W7YgU38o/gDhDNZyg==:825E
-            ^PQ1,0,1,Y^XZ
-            ^XZ
-        ";
-
-        private readonly string electrodeOrganizado = @"
-        ^XA
-^CI28
-^PW812
-^LL550
-^FT350,250^BQN,2,7^FDHM,MM602498kg17766191^FS
-^FO30,30^A0N,30^FDTAMAÑO ELEC.^FS
-^FO550,30^A0N,30^FB230,1,0,R^FH\^FD600 X 3400 mm^FS
-^FO550,70^A0N,28^FB230,1,0,R^FH\^FD24 X 134 in^FS
-^FO30,70^A0N,30^FDSpld^FS
-^FO30,120^A0N,30^FDNUMERO BOS^FS
-^FO550,120^A0N,45^FB230,1,0,R^FH\^FDMM602498^FS
-^FO30,175^A0N,30^FDTAMAÑO SOCKET^FS
-^FO550,175^A0N,30^FB230,1,0,R^FH\^FDN317T4EL^FS
-^FO30,215^A0N,30,30^FDLONG. ELEC.^FS
-^FO300,215^A0N,30,30^FB230,1,0,R^FH\^FD3480 mm^FS
-^FO550,215^A0N,30,30^FB230,1,0,R^FH\^FD137 in^FS
-^FO30,255^A0N,30,30^FDPESO ELEC.^FS
-^FO300,255^A0N,30,30^FB230,1,0,R^FD1721 kg^FS
-^FO550,255^A0N,30,30^FB230,1,0,R^FH\^FD3793 lb^FS
-^FO30,295^A0N,30,30^FDPESO NIPLE^FS
-^FO300,295^A0N,30,30^FB230,1,0,R^FD55 kg^FS
-^FO550,295^A0N,30,30^FB230,1,0,R^FH\^FD121 lb^FS
-^FO30,335^A0N,30,30^FDPESO TOTAL^FS
-^FO300,335^A0N,30,30^FB230,1,0,R^FD1776 kg^FS
-^FO550,335^A0N,30,30^FB230,1,0,R^FH\^FD3914 lb^FS
-^FO50,380^BY3,3,80^BCN,80,Y,N,N
-^FDMM602498kg17766191^FS
-^XZ
-        ";
     }
 }

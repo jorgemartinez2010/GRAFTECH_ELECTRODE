@@ -65,12 +65,12 @@ namespace GRAFTECH.Controllers
         }
         public async Task<ActionResult> SendPrintElectrode(PrintElectrodeReq request)
         {
-            var result = await _printerService.PrintElectrode(request.FO_Number, request.BOS_Number, request.Language_Code);
+            var result = await _printerService.PrintElectrode(request.FO_Number, request.BOS_Number, request.Language);
             return Json(result, JsonRequestBehavior.AllowGet);
         }
         public async Task<ActionResult> SendPrintPallet(PrintPalletReq request)
         {
-            var result = await _printerService.PrintPallet(request.Order_ID, request.Pallet_Number, request.ORDER_PALLET_LANG);
+            var result = await _printerService.PrintPallet(request.Order_ID, request.Pallet_Number, request.Language);
             return Json(result, JsonRequestBehavior.AllowGet);
         }
         public ActionResult SendToDeleteOrderDetail(int Order_Detail_ID)
