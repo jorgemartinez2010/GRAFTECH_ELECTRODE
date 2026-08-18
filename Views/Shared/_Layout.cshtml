@@ -28,13 +28,15 @@
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
-    @Scripts.Render("~/bundles/script")
     @Scripts.Render("~/bundles/datatables")
     @RenderSection("scripts", required: false)
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
     <script src="/signalr/hubs"></script>
     <script>
+
+        globalThis.baseUrl = '@Url.Content("~/")';
+
       const icons = {
           success: { icon: "bi-check-circle-fill", color: "#20ae62" },
           error: { icon: "bi-x-circle-fill", color: "#D71B23" },
@@ -97,5 +99,7 @@
       }
   });
     </script>
+    @Scripts.Render("~/bundles/script")
+
 </body>
 </html>

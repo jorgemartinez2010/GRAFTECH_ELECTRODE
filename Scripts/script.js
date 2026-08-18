@@ -15,6 +15,7 @@ let PackageDunnage = ""; // Package_Dunnage_ID
 let isSupervisorAuthenticated = false; // Bandera para indicar si el supervisor se ha autenticado
 let idToDelete = null; //Id a eliminar
 let intervalId = null; //Intervalo de timer
+const baseUrl = globalThis.baseUrl;
 
 $(document).ready(function () {
 
@@ -60,59 +61,82 @@ $(document).keydown(function (event) {
 
 
 globalThis.onerror = function (message, source, lineno, colno, error) {
-    $.post('/Home/LogJsError', {
+    $.post(baseUrl + 'Home/LogJsError', {
         type: 'js',
         message: message,
         stack: error ? error.stack : '',
         url: source
     });
 };
-function loadOrdersList() {
-    $.ajax({
-        url: '/Home/GetOrdersSelect',
-        type: 'GET',
-        dataType: 'json',
-        success: function (data) {
-            if (data.IsSuccess) {
-                $.each(data.Data, function (i, item) {
-                    $("#orderSelect").append('<option value="' + item.Order_ID + '">' + item.Order_Number + '</option>');
-                });
-                $("#orderSelect").select2({
-                    placeholder: {
-                        id: '', // the value of the option
-                        text: 'Selecciona una opción'
-                    },
-                    allowClear: true
-                });
+async function loadOrdersList() {
 
-                $("#orderSelect").val('').trigger('change');
-            } else {
-                showToast(data.Message, "error");
+    try {
+        const res = await fetch(baseUrl + "Home/GetOrdersSelect", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
             }
-        },
-        error: function (xhr, status, error) {
+        });
 
+        if (!res.ok) {
             let message = "Ocurrió un error inesperado";
 
-            if (xhr.status === 0) {
-                message = "No hay conexión con el servidor";
-            }
-            else if (xhr.status === 500) {
-                message = "Error interno del servidor";
-            }
-            else if (status === "timeout") {
-                message = "La solicitud tardó demasiado";
+            switch (res.status) {
+                case 404:
+                    message = "No se encontró el recurso";
+                    break;
+                case 500:
+                    message = "Error interno del servidor";
+                    break;
+                case 401:
+                    message = "No autorizado";
+                    break;
+                case 403:
+                    message = "Acceso denegado";
+                    break;
             }
 
             showToast(message, "error");
-            callback(false);
+            return;
         }
-    });
+
+        const result = await res.json();
+
+        if (result.IsSuccess) {
+            $.each(result.Data, function (i, item) {
+                $("#orderSelect").append(
+                    `<option value="${item.Order_ID}">${item.Order_Number}</option>`
+                );
+            });
+
+            $("#orderSelect").select2({
+                placeholder: {
+                    id: "",
+                    text: "Selecciona una opción"
+                },
+                allowClear: true
+            });
+
+            $("#orderSelect").val("").trigger("change");
+        } else {
+            showToast(result.Message, "error");
+        }
+
+    } catch (error) {
+        let message = "Ocurrió un error inesperado";
+
+        // Error de red (sin conexión, servidor caído, etc.)
+        if (error instanceof TypeError) {
+            message = "No hay conexión con el servidor";
+        }
+
+        showToast(message, "error");
+    }
 }
 function reorderPallets() {
     let Order_ID = $('#orderSelect').val();
     $.ajax({
-        url: '/Home/GetReorderPallets',
+        url: baseUrl + 'Home/GetReorderPallets',
         type: 'GET',
         dataType: "json",
         data: { Order_ID: Order_ID },
@@ -162,7 +186,7 @@ function verifyElectrodes() {
     let Order_ID = $('#orderSelect').val();
 
     $.ajax({
-        url: '/Home/VerifyElectrode',
+        url: baseUrl + 'Home/VerifyElectrode',
         type: 'GET',
         dataType: 'json',
         data: {
@@ -251,7 +275,7 @@ function loadDataTable(callback) {
             }
         },
         ajax: {
-            url: '/Home/GetElectrodeDetail',
+            url: baseUrl + 'Home/GetElectrodeDetail',
             type: 'post',
             contentType: 'application/json',
             processData: false,
@@ -357,7 +381,7 @@ function loadDataTable(callback) {
 }
 function saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLecture) {
     $.ajax({
-        url: '/Home/SaveElectrode',
+        url: baseUrl + 'Home/SaveElectrode',
         type: 'GET',
         dataType: "json",
         data: {
@@ -413,7 +437,7 @@ function saveElectrode(Order_ID, BosNumber, Measure, NippleID, TorqueMP, MchLect
 }
 function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, TruckNumber) {
     $.ajax({
-        url: '/Home/EditElectrode',
+        url: baseUrl + 'Home/EditElectrode',
         type: 'GET',
         dataType: "json",
         data: {
@@ -478,7 +502,7 @@ function editElectrode(NippleID, BosNumber, TorqueMP, MchLecture, PalletNumber, 
 }
 function deleteElectrode(Order_Detail_Id) {
     $.ajax({
-        url: '/Home/SendToDeleteOrderDetail',
+        url: baseUrl + 'Home/SendToDeleteOrderDetail',
         type: 'POST',
         dataType: "json",
         data: {
@@ -518,12 +542,11 @@ function toggleTimer(start) {
         intervalId = setInterval(() => {
             $('#OrderDetailsTable').DataTable().ajax.reload();
         }, 30000);
-    } else {
-        // Detener timer
-        if (intervalId !== null) {
-            clearInterval(intervalId);
-            intervalId = null;
-        }
+    }
+
+    if (intervalId !== null && !start) {
+        clearInterval(intervalId);
+        intervalId = null;
     }
 }
 $('#orderSelect').on('change', function () {
@@ -531,7 +554,7 @@ $('#orderSelect').on('change', function () {
     isSupervisorAuthenticated = false;
     if (Order_ID) {
         $.ajax({
-            url: '/Home/GetOrderDetails',
+            url: baseUrl + 'Home/GetOrderDetails',
             type: 'GET',
             dataType: "json",
             data: { Order_ID: Order_ID },
@@ -755,16 +778,14 @@ $('#confirmEdit').on('click', function () {
 });
 function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
     let Language = Language_Code === "en-us" ? "ENG" : "ESP";
-    let Printer_Language = "ZPL";
     $.ajax({
-        url: '/Home/SendPrintElectrode',
+        url: baseUrl + 'Home/SendPrintElectrode',
         type: 'POST',
         dataType: "json",
         data: {
             FO_Number: FO_Number,
             BOS_Number: BOS_Number,
-            Language: Language,
-            Printer_Language: Printer_Language
+            Language: Language
         },
         success: function (data) {
             if (data.IsSuccess) {
@@ -796,20 +817,16 @@ function printElectrode(FO_Number, BOS_Number, Language_Code, callback) {
 function printPallet(Pallet_Number, Order_Pallet_Lang, callback) {
     let Order_ID = $('#orderSelect').val();
     let Language = Order_Pallet_Lang === "en-us" ? "ENG" : "ESP";
-    let Printer_Language = "ZPL";
-
     $.ajax({
-        url: '/Home/SendPrintPallet',
+        url: baseUrl + 'Home/SendPrintPallet',
         type: 'POST',
         dataType: "json",
         data: {
             Order_ID: Order_ID,
             Pallet_Number: Pallet_Number,
-            Language: Language,
-            Printer_Language: Printer_Language
+            Language: Language
         },
         success: function (data) {
-            console.log(data);
             if (data.IsSuccess) {
                 if (data.Data.LabelCode !== undefined && data.Data.LabelCode !== null) {
                     showToast("Se imprimio etiqueta");
@@ -853,7 +870,7 @@ $('#confirmPwdSup').on('click', function () {
     let PasswordSup = $('#txtPwdSup').val();
 
     $.ajax({
-        url: '/Home/VerifyPwdSup',
+        url: baseUrl + 'Home/VerifyPwdSup',
         type: 'POST',
         dataType: "json",
         data: {

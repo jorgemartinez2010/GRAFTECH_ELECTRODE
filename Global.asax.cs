@@ -29,8 +29,6 @@ namespace GRAFTECH
                     Directory.CreateDirectory(logDir);
                 }
 
-                var filePath = Path.Combine(logDir, "log.txt");
-
                 Log.Logger = new LoggerConfiguration()
                     .MinimumLevel.Debug()
                     .WriteTo.File(
@@ -52,7 +50,16 @@ namespace GRAFTECH
             Exception ex = Server.GetLastError();
             Log.Fatal(ex, "Error global");
             Server.ClearError();
-            Response.Redirect("~/Home/ErrorHandler");
+
+            // Evita el loop si ya estamos intentando mostrar el error
+            if (!Request.Path.Equals("/Home/ErrorHandler", StringComparison.OrdinalIgnoreCase))
+            {
+                Response.Redirect("~/Home/ErrorHandler");
+            }
+            else
+            {
+                Response.Write("Ha ocurrido un error inesperado.");
+            }
         }
     }
 }
