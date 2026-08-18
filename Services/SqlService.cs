@@ -38,7 +38,7 @@ namespace GRAFTECH.Services
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (reader.HasRows)
+                           if (reader.HasRows)
                             {
                                 while (reader.Read())
                                 {
@@ -51,6 +51,10 @@ namespace GRAFTECH.Services
                                     orderList.Add(order);
                                 }
                                 return Result<List<OrderSelect>>.Success(orderList);
+                            }
+                            else
+                            {
+                                return Result<List<OrderSelect>>.Failure("No se encontraron ordenes");
                             }
                         }
                     }
@@ -482,7 +486,7 @@ namespace GRAFTECH.Services
             {
                 /*System.Data.SqlClient.SqlException: 'El nombre de columna 'Sizecode' no es válido.
 El nombre de columna 'IECNUMBER' no es válido.'*/
-                Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}");
+                            Log.Error($"Error al consultar la base de datos: {ex.Message} \nError en stored procedure: spi_Detail_Preset_EL enviando parametros @Order_Id={Order_ID}, @BOS_Number={BosNumber}, @Size_Code={SizeCode}, @PackageDunnage={Package}, @PinLbl={PinNumber}, @PinReading={Lecture}, @PinTorque={Torque}");
                 message = "Ocurrio un error al consultar la base de datos";
             }
             catch (TimeoutException ex)
@@ -600,7 +604,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error al consultar la base de datos. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    "Error al consultar la base de datos. Error en stored procedure: sp_Print_Electrode_Label enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
                     FO_Number,
                     BosNumber);
 
@@ -610,7 +614,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error de timeout al ejecutar la consulta. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    "Error de timeout al ejecutar la consulta. Error en stored procedure: sp_Print_Electrode_Label enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
                     FO_Number,
                     BosNumber);
 
@@ -620,7 +624,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error de conversión al ejecutar la consulta. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    "Error de conversión al ejecutar la consulta. Error en stored procedure: sp_Print_Electrode_Label enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
                     FO_Number,
                     BosNumber);
 
@@ -630,7 +634,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error de operación inválida al ejecutar la consulta. Error en stored procedure: spr_Electrode_Label1 enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
+                    "Error de operación inválida al ejecutar la consulta. Error en stored procedure: sp_Print_Electrode_Label enviando parámetros @FO_Number={FO_Number}, @BOS_Number={BOS_Number}",
                     FO_Number,
                     BosNumber);
 
@@ -683,7 +687,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error al consultar la base de datos. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    "Error al consultar la base de datos. Error en stored procedure: sp_Print_Pallet_Label enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
                     Order_ID,
                     Pallet_Number);
 
@@ -693,7 +697,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error de timeout al ejecutar la consulta. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    "Error de timeout al ejecutar la consulta. Error en stored procedure: sp_Print_Pallet_Label enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
                     Order_ID,
                     Pallet_Number);
 
@@ -703,7 +707,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error de conversión al ejecutar la consulta. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    "Error de conversión al ejecutar la consulta. Error en stored procedure: sp_Print_Pallet_Label enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
                     Order_ID,
                     Pallet_Number);
 
@@ -713,7 +717,7 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
             {
                 Log.Error(
                     ex,
-                    "Error de operación inválida al ejecutar la consulta. Error en stored procedure: sps_Order_Pallet_UP enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
+                    "Error de operación inválida al ejecutar la consulta. Error en stored procedure: sp_Print_Pallet_Label enviando parámetros @Order_ID={Order_ID}, @Pallet_Number={Pallet_Number}",
                     Order_ID,
                     Pallet_Number);
 
