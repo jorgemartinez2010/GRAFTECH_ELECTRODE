@@ -66,9 +66,14 @@ namespace GRAFTECH.Services
         {
             try
             {
-
                 var result = _sqlService.GetDataToPrintElectrode(FO_Number, BosNumber, Language);
                 if (!result.IsSuccess) return Result<bool>.Failure(result.Message);
+
+                if (string.IsNullOrWhiteSpace(result.Data.LabelCode))
+                    return Result<bool>.Failure("No se encontró el código de etiqueta para imprimir.");
+
+                if (string.IsNullOrWhiteSpace(result.Data.PrinterIpAddress) || string.IsNullOrWhiteSpace(result.Data.PrinterPort))
+                    return Result<bool>.Failure("No se encontró la información de la impresora para imprimir.");
 
                 var IsPrinted = await SendToPrint(result.Data.PrinterIpAddress, Convert.ToInt32(result.Data.PrinterPort), result.Data.LabelCode);
 
@@ -95,6 +100,12 @@ namespace GRAFTECH.Services
             {
                 var result = _sqlService.GetDataToPrintPallet(Order_ID, Pallet_Number, Language);
                 if (!result.IsSuccess) return Result<bool>.Failure(result.Message);
+
+                if (string.IsNullOrWhiteSpace(result.Data.LabelCode))
+                    return Result<bool>.Failure("No se encontró el código de etiqueta para imprimir.");
+
+                if (string.IsNullOrWhiteSpace(result.Data.PrinterIpAddress) || string.IsNullOrWhiteSpace(result.Data.PrinterPort))
+                    return Result<bool>.Failure("No se encontró la información de la impresora para imprimir.");
 
                 var IsPrinted = await SendToPrint(result.Data.PrinterIpAddress, Convert.ToInt32(result.Data.PrinterPort), result.Data.LabelCode);
 

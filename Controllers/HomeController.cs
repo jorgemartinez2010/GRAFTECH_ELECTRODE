@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
@@ -86,7 +87,17 @@ namespace GRAFTECH.Controllers
         [HttpPost]
         public ActionResult LogJsError(string message, string stack, string url)
         {
-            Log.Error("JS ERROR: {Message} | URL: {Url} | Stack: {Stack}",
+            if (!string.IsNullOrWhiteSpace(stack))
+            {
+
+                // Elimina " in C:\...\Archivo.cs:line 47"
+                stack = Regex.Replace(
+                    stack,
+                    @"\s+in\s+.*?:line\s+\d+",
+                    string.Empty);
+            }
+
+            Log.Error("===============================\nJS ERROR: {Message} | URL: {Url} | Stack: {Stack}",
                 message, url, stack);
 
             return new HttpStatusCodeResult(200);

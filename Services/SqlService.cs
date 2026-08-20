@@ -592,8 +592,8 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
                                 return Result<PrintLabelResponse>.Success(new PrintLabelResponse
                                 {
                                     LabelCode = reader.IsDBNull(reader.GetOrdinal("LabelCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("LabelCode")),
-                                    PrinterIpAddress = reader.GetString(reader.GetOrdinal("PrinterIpAddress")),
-                                    PrinterPort = reader.GetString(reader.GetOrdinal("PrinterPort"))
+                                    PrinterIpAddress = reader.IsDBNull(reader.GetOrdinal("PrinterIpAddress")) ? string.Empty : reader.GetString(reader.GetOrdinal("PrinterIpAddress")),
+                                    PrinterPort = reader.IsDBNull(reader.GetOrdinal("PrinterPort")) ? string.Empty : reader.GetString(reader.GetOrdinal("PrinterPort"))
                                 });
                             }
                         }
@@ -675,8 +675,8 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
                                 return Result<PrintLabelResponse>.Success(new PrintLabelResponse
                                 {
                                     LabelCode = reader.IsDBNull(reader.GetOrdinal("LabelCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("LabelCode")),
-                                    PrinterIpAddress = reader.GetString(reader.GetOrdinal("PrinterIpAddress")),
-                                    PrinterPort = reader.GetString(reader.GetOrdinal("PrinterPort"))
+                                    PrinterIpAddress = reader.IsDBNull(reader.GetOrdinal("PrinterIpAddress")) ? string.Empty : reader.GetString(reader.GetOrdinal("PrinterIpAddress")),
+                                    PrinterPort = reader.IsDBNull(reader.GetOrdinal("PrinterPort")) ? string.Empty : reader.GetString(reader.GetOrdinal("PrinterPort"))
                                 });
                             }
                         }
@@ -751,13 +751,10 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (reader.HasRows)
+                            if (reader.HasRows && reader.Read())
                             {
-                                if (reader.Read())
-                                {
-                                    string IP = reader.GetString(reader.GetOrdinal("IP"));
-                                    return IP;
-                                }
+                                string IP = reader.GetString(reader.GetOrdinal("IP"));
+                                return IP;
                             }
                         }
                     }
@@ -855,17 +852,14 @@ El nombre de columna 'IECNUMBER' no es válido.'*/
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (reader.HasRows)
+                            if (reader.HasRows && reader.Read())
                             {
-                                if (reader.Read())
+                                PasswordSupervisorRes password = new PasswordSupervisorRes()
                                 {
-                                    PasswordSupervisorRes password = new PasswordSupervisorRes()
-                                    {
-                                        Mch_Password = reader.GetString(reader.GetOrdinal("Mch_Password")),
-                                        Mch_DueDate = reader.GetDateTime(reader.GetOrdinal("Mch_DueDate"))
-                                    };
-                                    return password;
-                                }
+                                    Mch_Password = reader.GetString(reader.GetOrdinal("Mch_Password")),
+                                    Mch_DueDate = reader.GetDateTime(reader.GetOrdinal("Mch_DueDate"))
+                                };
+                                return password;
                             }
                         }
                     }
